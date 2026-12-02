@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+.expo/
+.env
+.env.local
+*.db
+*.db-shm
+*.db-wal
+apps/api/data/
+apps/api/uploads/*
+!apps/api/uploads/.gitkeep
+coverage/
+.DS_Store

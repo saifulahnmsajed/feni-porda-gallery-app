@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" rx="24" fill="url(#g)"/>
+  
+        <rect x="80" y="150" width="440" height="110" rx="18" fill="#ffffff" stroke="#0f766e" stroke-width="4"/>
+        <rect x="80" y="210" width="440" height="50" rx="10" fill="#0f766e" opacity="0.18"/>
+        <path d="M100 175 Q160 155 220 175 T340 175 T460 175 T500 175" fill="none" stroke="#0f766e" stroke-width="3" opacity="0.5"/>
+        <rect x="105" y="122" width="110" height="32" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="3"/>
+        <rect x="245" y="122" width="110" height="32" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="3"/>
+        
+  <rect x="40" y="318" width="520" height="58" rx="12" fill="#0f766e" opacity="0.08"/>
+  <text x="300" y="344" font-family="sans-serif" font-size="18" font-weight="700" fill="#0f766e" text-anchor="middle">অর্থোপেডিক ম্যাট্রেস ৬/৭</text>
+  <text x="300" y="366" font-family="sans-serif" font-size="13" font-weight="600" fill="#475569" text-anchor="middle">ORTHOPEDIC MATTRESS • ফেনী পর্দা গ্যালারী</text>
+</svg>

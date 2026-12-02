@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "ফেনী পর্দা গ্যালারী",
+    "slug": "feni-porda-gallery",
+    "scheme": "feniporda",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0f766e"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.feniporda.gallery"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0f766e"
+      },
+      "package": "com.feniporda.gallery"
+    },
+    "plugins": ["expo-router"]
+  }
+}

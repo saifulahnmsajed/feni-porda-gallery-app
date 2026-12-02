@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" rx="24" fill="url(#g)"/>
+  
+        <rect x="120" y="140" width="360" height="135" rx="44" fill="#ffffff" stroke="#0f766e" stroke-width="4"/>
+        <rect x="142" y="158" width="316" height="99" rx="30" fill="#0f766e" opacity="0.1" stroke="#0f766e" stroke-dasharray="8 6" stroke-width="2"/>
+        
+  <rect x="40" y="318" width="520" height="58" rx="12" fill="#0f766e" opacity="0.08"/>
+  <text x="300" y="344" font-family="sans-serif" font-size="18" font-weight="700" fill="#0f766e" text-anchor="middle">হোটেল গ্রেড বালিশ</text>
+  <text x="300" y="366" font-family="sans-serif" font-size="13" font-weight="600" fill="#475569" text-anchor="middle">MICROFIBER PILLOW • ফেনী পর্দা গ্যালারী</text>
+</svg>

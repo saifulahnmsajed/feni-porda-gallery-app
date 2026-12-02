@@ -1,0 +1,462 @@
+import crypto from 'node:crypto';
+import bcrypt from 'bcryptjs';
+import { DEFAULT_DELIVERY_AREAS, BUSINESS_INFO, getDhakaDateString } from '@feni/shared';
+import { getDb, withTransaction } from './connection.js';
+import { runMigrations } from './schema.js';
+
+function hashPassword(pwd: string): string {
+  return bcrypt.hashSync(pwd, 10);
+}
+
+export function seedDemoData(force = false): { seeded: boolean } {
+  runMigrations();
+  const db = getDb();
+
+  const existingProducts = db.prepare('SELECT COUNT(*) as cnt FROM products').get() as { cnt: number };
+  if (existingProducts.cnt > 0 && !force) {
+    return { seeded: false };
+  }
+
+  return withTransaction(() => {
+    if (force) {
+      db.exec(`
+        DELETE FROM staff_activity_logs;
+        DELETE FROM daily_cash_sessions;
+        DELETE FROM money_transactions;
+        DELETE FROM ledger_settlements;
+        DELETE FROM ledger_entries;
+        DELETE FROM stock_movements;
+        DELETE FROM purchase_items;
+        DELETE FROM purchases;
+        DELETE FROM pos_sale_items;
+        DELETE FROM pos_sales;
+        DELETE FROM order_requests;
+        DELETE FROM payment_submissions;
+        DELETE FROM order_status_history;
+        DELETE FROM order_items;
+        DELETE FROM online_orders;
+        DELETE FROM product_variants;
+        DELETE FROM products;
+        DELETE FROM saved_addresses;
+        DELETE FROM users;
+        DELETE FROM money_accounts;
+        DELETE FROM shop_settings;
+      `);
+    }
+
+    const now = new Date().toISOString();
+    const todayDhaka = getDhakaDateString();
+
+    // 1. Shop Settings
+    db.prepare(`
+      INSERT OR REPLACE INTO shop_settings (
+        id, shop_name_bn, shop_name_en, address_bn, address_en,
+        phone, whatsapp_number, payment_number, payment_account_type,
+        enabled_payment_methods, delivery_areas, max_salesperson_discount_percent, updated_at
+      ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      BUSINESS_INFO.nameBn,
+      BUSINESS_INFO.nameEn,
+      BUSINESS_INFO.addressBn,
+      BUSINESS_INFO.addressEn,
+      BUSINESS_INFO.phone,
+      BUSINESS_INFO.phone,
+      BUSINESS_INFO.demoPaymentNumber,
+      'Personal',
+      JSON.stringify(['cod', 'bkash', 'nagad']),
+      JSON.stringify(DEFAULT_DELIVERY_AREAS),
+      15,
+      now,
+    );
+
+    // 2. Money Accounts
+    const accounts = [
+      ['cash', 'নগদ ক্যাশ (Cash)', 'Cash Counter', 45000],
+      ['bkash', 'বিকাশ (bKash)', 'bKash 01617500196', 18500],
+      ['nagad', 'নগদ (Nagad)', 'Nagad 01617500196', 9200],
+      ['bank', 'ব্যাংক হিসাব (Bank)', 'Islami Bank Feni', 120000],
+    ];
+    for (const [type, labelBn, labelEn, balance] of accounts) {
+      db.prepare(`
+        INSERT OR REPLACE INTO money_accounts (account_type, label_bn, label_en, balance, updated_at)
+        VALUES (?, ?, ?, ?, ?)
+      `).run(type, labelBn, labelEn, balance, now);
+    }
+
+    // 3. Users (Owner, Salesperson, Inventory Staff, Demo Customer)
+    const ownerId = 'usr-owner-1';
+    const salesId = 'usr-sales-1';
+    const invId = 'usr-inv-1';
+    const custId = 'usr-cust-1';
+
+    const users = [
+      [ownerId, 'আব্দুল করিম (মালিক)', '01617500196', 'owner@feniporda.com', hashPassword('DemoOwner!2026'), '1234', 'owner'],
+      [salesId, 'মোঃ রাশেদ (বিক্রয়কর্মী)', '01811223344', 'sales@feniporda.com', hashPassword('DemoSales!2026'), '2345', 'salesperson'],
+      [invId, 'জাহিদ হাসান (স্টক ম্যানেজার)', '01911223344', 'inventory@feniporda.com', hashPassword('DemoStock!2026'), '3456', 'inventory_staff'],
+      [custId, 'ফারহানা আক্তার', '01711223344', 'customer@feniporda.com', hashPassword('DemoCust!2026'), null, 'customer'],
+    ];
+
+    for (const [id, name, phone, email, pwdHash, pin, role] of users) {
+      db.prepare(`
+        INSERT OR IGNORE INTO users (id, name, phone, email, password_hash, pin_code, role, is_active, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+      `).run(id, name, phone, email, pwdHash, pin, role, now, now);
+    }
+
+    db.prepare(`
+      INSERT OR IGNORE INTO saved_addresses (id, user_id, label, recipient_name, phone, area_id, address_line, is_default, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+    `).run('addr-1', custId, 'বাসা (Home)', 'ফারহানা আক্তার', '01711223344', 'feni-town', 'মাস্টার পাড়া, রোড ০৩, বাসা ১৪, ফেনী', now);
+
+    // 4. Demo Products (9 products covering all 7 categories + Orthopedic Mattress 6/7 Premium)
+    const productsData = [
+      {
+        id: 'prod-ortho-mattress',
+        categoryId: 'mattress',
+        slug: 'orthopedic-mattress-6-7-premium',
+        nameBn: 'অর্থোপেডিক ম্যাট্রেস ৬/৭ প্রিমিয়াম',
+        nameEn: 'Orthopedic Mattress 6/7 Premium',
+        descriptionBn: 'কোমর ও মেরুদণ্ডের আরামের জন্য হাই-ডেনসিটি রিবন্ডেড ফোম ও সফট কুইল্টেড জ্যাকার্ড কাপড়ে তৈরি প্রিমিয়াম অর্থোপেডিক ম্যাট্রেস।',
+        descriptionEn: 'High-density rebonded core orthopedic mattress with breathable quilted jacquard fabric for optimal spinal support.',
+        images: ['/images/products/orthopedic-mattress.svg'],
+        featured: 1,
+        variants: [
+          { id: 'var-ortho-67-prem', sku: 'FPG-MAT-67-PRM', size: '6x7 ft (৬/৭ ফিট)', qualityGrade: 'Premium', materialOrColor: 'Jacquard Cream', purchaseCost: 9500, sellingPrice: 13500, offerPrice: 12500, stockQty: 12, lowStockThreshold: 3 },
+          { id: 'var-ortho-57-prem', sku: 'FPG-MAT-57-PRM', size: '5x7 ft (৫/৭ ফিট)', qualityGrade: 'Premium', materialOrColor: 'Jacquard Cream', purchaseCost: 8200, sellingPrice: 11800, offerPrice: 10900, stockQty: 8, lowStockThreshold: 3 },
+        ],
+      },
+      {
+        id: 'prod-pocket-spring',
+        categoryId: 'mattress',
+        slug: 'royal-pocket-spring-mattress',
+        nameBn: 'রয়্যাল পকেট স্প্রিং ম্যাট্রেস',
+        nameEn: 'Royal Pocket Spring Mattress',
+        descriptionBn: 'ইউরোপীয় স্টাইলের ইন্ডিভিজুয়াল পকেট স্প্রিং ও মেমোরি ফোম লেয়ার যুক্ত হোটেল-গ্রেড ম্যাট্রেস।',
+        descriptionEn: 'Luxury hotel-grade pocket spring mattress with zero partner disturbance and plush memory foam top.',
+        images: ['/images/products/spring-mattress.svg'],
+        featured: 1,
+        variants: [
+          { id: 'var-spr-67-lux', sku: 'FPG-SPR-67-LUX', size: '6x7 ft (৬/৭ ফিট)', qualityGrade: 'Luxury', materialOrColor: 'Euro Top White', purchaseCost: 14500, sellingPrice: 19500, offerPrice: null, stockQty: 5, lowStockThreshold: 2 },
+        ],
+      },
+      {
+        id: 'prod-rebonded-foam',
+        categoryId: 'foam',
+        slug: 'super-hard-rebonded-foam',
+        nameBn: 'সুপার হার্ড রিবন্ডেড ফোম (৪ ইঞ্চি)',
+        nameEn: 'Super Hard Rebonded Foam 4 Inch',
+        descriptionBn: 'টেকসই এবং বসে না যাওয়া ১০০ ডেনসিটির রিবন্ডেড ফোম। দীর্ঘদিন ব্যবহারেও আকৃতি ঠিক থাকে।',
+        descriptionEn: 'Durable 100-density rebonded foam sheet engineered against sagging for long-term support.',
+        images: ['/images/products/rebonded-foam.svg'],
+        featured: 1,
+        variants: [
+          { id: 'var-rfm-67-std', sku: 'FPG-FM-67-RBD', size: '6x7 ft × 4"', qualityGrade: 'Standard', materialOrColor: 'Mixed Rebonded', purchaseCost: 5200, sellingPrice: 7200, offerPrice: 6800, stockQty: 14, lowStockThreshold: 4 },
+          { id: 'var-rfm-57-std', sku: 'FPG-FM-57-RBD', size: '5x7 ft × 4"', qualityGrade: 'Standard', materialOrColor: 'Mixed Rebonded', purchaseCost: 4400, sellingPrice: 6200, offerPrice: null, stockQty: 9, lowStockThreshold: 3 },
+        ],
+      },
+      {
+        id: 'prod-soft-foam',
+        categoryId: 'foam',
+        slug: 'comfy-soft-pu-foam',
+        nameBn: 'কম্ফি সফট পিইউ ফোম (৫ ইঞ্চি)',
+        nameEn: 'Comfy Soft PU Foam 5 Inch',
+        descriptionBn: 'নরম ও আরামদায়ক ৩২ ডেনসিটি সফট পিইউ ফোম, প্রতিদিনের ঘুম ও গেস্ট রুমের জন্য আদর্শ।',
+        descriptionEn: 'Plush 32-density PU soft foam offering cozy cushioning for everyday bedrooms.',
+        images: ['/images/products/soft-foam.svg'],
+        featured: 0,
+        variants: [
+          { id: 'var-sfm-67-std', sku: 'FPG-FM-67-SFT', size: '6x7 ft × 5"', qualityGrade: 'Premium', materialOrColor: 'Teal Core PU', purchaseCost: 4800, sellingPrice: 6800, offerPrice: null, stockQty: 6, lowStockThreshold: 2 },
+        ],
+      },
+      {
+        id: 'prod-fiber-pillow',
+        categoryId: 'pillow',
+        slug: 'hotel-microfiber-pillow',
+        nameBn: 'হোটেল গ্রেড মাইক্রোফাইবার বালিশ',
+        nameEn: 'Hotel Grade Microfiber Pillow',
+        descriptionBn: 'অ্যান্টি-অ্যালার্জিক সিলিকনাইজড মাইক্রোফাইবার ফিলিং সহ নরম ও ফ্লাফি বালিশ।',
+        descriptionEn: 'Hypoallergenic siliconized microfiber pillow with breathable cotton shell.',
+        images: ['/images/products/fiber-pillow.svg'],
+        featured: 1,
+        variants: [
+          { id: 'var-pil-std-prm', sku: 'FPG-PIL-STD-PRM', size: '18x28 inch (স্ট্যান্ডার্ড)', qualityGrade: 'Premium', materialOrColor: 'Pure White Cotton', purchaseCost: 420, sellingPrice: 750, offerPrice: 650, stockQty: 35, lowStockThreshold: 8 },
+          { id: 'var-pil-king-lux', sku: 'FPG-PIL-KNG-LUX', size: '20x30 inch (কিং)', qualityGrade: 'Luxury', materialOrColor: 'Stripe Satin', purchaseCost: 580, sellingPrice: 980, offerPrice: null, stockQty: 18, lowStockThreshold: 5 },
+        ],
+      },
+      {
+        id: 'prod-mattress-cover',
+        categoryId: 'mattress_cover',
+        slug: 'waterproof-zipper-mattress-cover',
+        nameBn: 'ওয়াটারপ্রুফ জিপার ম্যাট্রেস কাভার',
+        nameEn: 'Waterproof Zipper Mattress Cover',
+        descriptionBn: 'পানি প্রতিরোধী টিপিইউ লেমিনেটেড জিপার যুক্ত ম্যাট্রেস কাভার, যা ম্যাট্রেসকে দাগ ও ধুলাবালি থেকে সুরক্ষা দেয়।',
+        descriptionEn: 'Waterproof zippered mattress protector guarding against spills, dust mites, and stains.',
+        images: ['/images/products/mattress-cover.svg'],
+        featured: 0,
+        variants: [
+          { id: 'var-mcov-67-prm', sku: 'FPG-MCOV-67-PRM', size: '6x7 ft × 6"', qualityGrade: 'Premium', materialOrColor: 'Emerald Teal', purchaseCost: 950, sellingPrice: 1450, offerPrice: 1290, stockQty: 16, lowStockThreshold: 4 },
+          { id: 'var-mcov-57-std', sku: 'FPG-MCOV-57-STD', size: '5x7 ft × 6"', qualityGrade: 'Standard', materialOrColor: 'Navy Blue', purchaseCost: 820, sellingPrice: 1250, offerPrice: null, stockQty: 11, lowStockThreshold: 4 },
+        ],
+      },
+      {
+        id: 'prod-foam-cover',
+        categoryId: 'foam_cover',
+        slug: 'heavy-cotton-foam-cover',
+        nameBn: 'হেভি টুইল কটন ফোমের কাভার',
+        nameEn: 'Heavy Twill Cotton Foam Cover',
+        descriptionBn: 'মজবুত চেইন ও প্রিমিয়াম টুইল কটন ফ্যাব্রিকের তৈরি ধোয়াযোগ্য ফোম কাভার।',
+        descriptionEn: 'Washable heavy twill cotton foam cover with reinforced concealed zipper.',
+        images: ['/images/products/foam-cover.svg'],
+        featured: 0,
+        variants: [
+          { id: 'var-fcov-67-std', sku: 'FPG-FCOV-67-STD', size: '6x7 ft × 4"', qualityGrade: 'Standard', materialOrColor: 'Maroon Geometric', purchaseCost: 650, sellingPrice: 990, offerPrice: null, stockQty: 20, lowStockThreshold: 5 },
+        ],
+      },
+      {
+        id: 'prod-pillow-cover',
+        categoryId: 'pillow_cover',
+        slug: 'egyptian-cotton-pillow-cover-pair',
+        nameBn: 'সুতি এমব্রয়ডারি বালিশের কাভার (২ পিস)',
+        nameEn: 'Cotton Embroidered Pillow Cover (Pair)',
+        descriptionBn: '১০০% কম্বড কটন ফেব্রিকে সূক্ষ্ম পাতার এমব্রয়ডারি করা আরামদায়ক বালিশের কাভার (জোড়া)।',
+        descriptionEn: 'Soft 100% combed cotton pillow cover pair with subtle botanical trim.',
+        images: ['/images/products/pillow-cover.svg'],
+        featured: 0,
+        variants: [
+          { id: 'var-pcov-std-prm', sku: 'FPG-PCOV-STD-PRM', size: '18x28 inch (Pair)', qualityGrade: 'Premium', materialOrColor: 'Sage & Ivory', purchaseCost: 240, sellingPrice: 450, offerPrice: 390, stockQty: 28, lowStockThreshold: 6 },
+        ],
+      },
+      {
+        id: 'prod-curtain-blackout',
+        categoryId: 'curtain',
+        slug: 'turkish-velvet-blackout-curtain',
+        nameBn: 'তুর্কি ব্ল্যাকআউট ভেলভেট পর্দা',
+        nameEn: 'Turkish Blackout Velvet Curtain',
+        descriptionBn: 'রুমকে রোদ ও তাপ থেকে সুরক্ষিত রাখতে ৮৫% ব্ল্যাকআউট তুর্কি ভেলভেট পর্দা, আইলেট রিং সহ রেডি-টু-হ্যাং।',
+        descriptionEn: '85% light-blocking Turkish velvet curtain panel with stainless steel grommet rings.',
+        images: ['/images/products/blackout-curtain.svg'],
+        featured: 1,
+        variants: [
+          { id: 'var-cur-57-lux', sku: 'FPG-CUR-57-TEAL', size: '5x7 ft (প্রতি পিস)', qualityGrade: 'Luxury', materialOrColor: 'Deep Emerald Teal', purchaseCost: 850, sellingPrice: 1350, offerPrice: 1190, stockQty: 22, lowStockThreshold: 5 },
+          { id: 'var-cur-57-gold', sku: 'FPG-CUR-57-GOLD', size: '5x7 ft (প্রতি পিস)', qualityGrade: 'Luxury', materialOrColor: 'Royal Champagne', purchaseCost: 850, sellingPrice: 1350, offerPrice: null, stockQty: 2, lowStockThreshold: 4 },
+        ],
+      },
+    ];
+
+    for (const p of productsData) {
+      db.prepare(`
+        INSERT INTO products (id, category_id, slug, name_bn, name_en, description_bn, description_en, images, status, featured, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)
+      `).run(p.id, p.categoryId, p.slug, p.nameBn, p.nameEn, p.descriptionBn, p.descriptionEn, JSON.stringify(p.images), p.featured, now, now);
+
+      for (const v of p.variants) {
+        db.prepare(`
+          INSERT INTO product_variants (id, product_id, sku, size, quality_grade, material_or_color, purchase_cost, selling_price, offer_price, stock_qty, low_stock_threshold, is_active, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+        `).run(
+          v.id,
+          p.id,
+          v.sku,
+          v.size,
+          v.qualityGrade,
+          v.materialOrColor,
+          v.purchaseCost,
+          v.sellingPrice,
+          v.offerPrice,
+          v.stockQty,
+          v.lowStockThreshold,
+          now,
+          now,
+        );
+      }
+    }
+
+    // 5. Example Purchase & Stock Adjustment
+    const purchaseId = 'pur-demo-1';
+    db.prepare(`
+      INSERT INTO purchases (id, purchase_ref, supplier_name, supplier_phone, purchase_date, total_amount, paid_amount, unpaid_amount, payment_account, note, staff_id, staff_name, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      purchaseId,
+      'PUR-2026-001',
+      'ঢাকা ফোম অ্যান্ড ম্যাট্রেস ইন্ডাস্ট্রিজ',
+      '01715000999',
+      todayDhaka,
+      67000,
+      40000,
+      27000,
+      'bank',
+      'অর্থোপেডিক ম্যাট্রেস এবং ফোম রিস্টক (আংশিক বাকি)',
+      ownerId,
+      'আব্দুল করিম (মালিক)',
+      now,
+    );
+
+    db.prepare(`
+      INSERT INTO purchase_items (id, purchase_id, variant_id, sku, product_name_bn, variant_label, qty, unit_cost, line_total)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run('pi-demo-1', purchaseId, 'var-ortho-67-prem', 'FPG-MAT-67-PRM', 'অর্থোপেডিক ম্যাট্রেস ৬/৭ প্রিমিয়াম', '6x7 ft (৬/৭ ফিট) / Premium', 5, 9500, 47500);
+
+    db.prepare(`
+      INSERT INTO purchase_items (id, purchase_id, variant_id, sku, product_name_bn, variant_label, qty, unit_cost, line_total)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run('pi-demo-2', purchaseId, 'var-rfm-67-std', 'FPG-FM-67-RBD', 'সুপার হার্ড রিবন্ডেড ফোম (৪ ইঞ্চি)', '6x7 ft × 4" / Standard', 3, 5200, 15600);
+
+    db.prepare(`
+      INSERT INTO stock_movements (id, variant_id, sku, product_name_bn, variant_label, movement_type, qty_change, qty_before, qty_after, unit_cost, reason, reference_type, reference_id, staff_id, staff_name, created_at)
+      VALUES (?, ?, ?, ?, ?, 'purchase', 5, 7, 12, 9500, 'Supplier restock PUR-2026-001', 'purchase', ?, ?, ?, ?)
+    `).run('sm-demo-1', 'var-ortho-67-prem', 'FPG-MAT-67-PRM', 'অর্থোপেডিক ম্যাট্রেস ৬/৭ প্রিমিয়াম', '6x7 ft (৬/৭ ফিট) / Premium', purchaseId, ownerId, 'আব্দুল করিম (মালিক)', now);
+
+    db.prepare(`
+      INSERT INTO stock_movements (id, variant_id, sku, product_name_bn, variant_label, movement_type, qty_change, qty_before, qty_after, unit_cost, reason, reference_type, reference_id, staff_id, staff_name, created_at)
+      VALUES (?, ?, ?, ?, ?, 'adjustment', -1, 3, 2, 850, 'শোরুম ডিসপ্লে স্যাম্পল হিসেবে আলাদা করা হয়েছে', 'manual_adjustment', 'ADJ-001', ?, ?, ?)
+    `).run('sm-demo-2', 'var-cur-57-gold', 'FPG-CUR-57-GOLD', 'তুর্কি ব্ল্যাকআউট ভেলভেট পর্দা', '5x7 ft (প্রতি পিস) / Luxury', invId, 'জাহিদ হাসান (স্টক ম্যানেজার)', now);
+
+    // 6. Demo Online Orders: 1 Pending (bKash TRX98451234) + 1 Accepted (COD)
+    const ord1Id = 'ord-demo-pending';
+    db.prepare(`
+      INSERT INTO online_orders (
+        id, order_ref, client_request_id, tracking_token, customer_id, customer_name, customer_phone,
+        delivery_area_id, delivery_area_name, delivery_address, delivery_notes,
+        status, payment_status, payment_method, subtotal, discount, delivery_fee, total_amount, paid_amount, due_amount, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'awaiting_verification', 'bkash', 12500, 0, 60, 12560, 0, 12560, ?, ?)
+    `).run(
+      ord1Id,
+      'FPG-2611-1001',
+      'seed-req-1001',
+      'trk-demo-1001-bkash',
+      custId,
+      'ফারহানা আক্তার',
+      '01711223344',
+      'feni-town',
+      'ফেনী শহর',
+      'মাস্টার পাড়া, রোড ০৩, বাসা ১৪, ফেনী',
+      'বিকেল ৪টার পরে ডেলিভারি দিলে ভালো হয়',
+      now,
+      now,
+    );
+
+    db.prepare(`
+      INSERT INTO order_items (id, order_id, variant_id, product_id, sku, product_name_bn, product_name_en, variant_label, qty, unit_price, unit_cost_at_sale, line_total)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 12500, 0, 12500)
+    `).run('oi-demo-1', ord1Id, 'var-ortho-67-prem', 'prod-ortho-mattress', 'FPG-MAT-67-PRM', 'অর্থোপেডিক ম্যাট্রেস ৬/৭ প্রিমিয়াম', 'Orthopedic Mattress 6/7 Premium', '6x7 ft (৬/৭ ফিট) / Premium');
+
+    db.prepare(`
+      INSERT INTO order_status_history (id, order_id, from_status, to_status, note, changed_by_name, created_at)
+      VALUES (?, ?, NULL, 'pending', 'গ্রাহক অর্ডার সম্পন্ন করেছেন — পেমেন্ট যাচাইয়ের অপেক্ষায়', 'ফারহানা আক্তার', ?)
+    `).run('osh-demo-1', ord1Id, now);
+
+    db.prepare(`
+      INSERT INTO payment_submissions (id, order_id, method, amount, sender_number, transaction_id, status, created_at)
+      VALUES (?, ?, 'bkash', 12560, '01711223344', 'TRX98451234', 'awaiting_verification', ?)
+    `).run('pay-demo-1', ord1Id, now);
+
+    // Accepted order #2
+    const ord2Id = 'ord-demo-accepted';
+    db.prepare(`
+      INSERT INTO online_orders (
+        id, order_ref, client_request_id, tracking_token, customer_id, customer_name, customer_phone,
+        delivery_area_id, delivery_area_name, delivery_address, delivery_notes,
+        status, payment_status, payment_method, subtotal, discount, delivery_fee, total_amount, paid_amount, due_amount, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, NULL, 'accepted', 'unpaid', 'cod', 2380, 0, 120, 2500, 0, 2500, ?, ?)
+    `).run(
+      ord2Id,
+      'FPG-2611-1002',
+      'seed-req-1002',
+      'trk-demo-1002-cod',
+      'নাজমুল হুদা',
+      '01855667788',
+      'feni-upazila',
+      'ফেনী সদর ও উপজেলা',
+      'দক্ষিণ চাড়িপুর, ফেনী সদর',
+      now,
+      now,
+    );
+
+    db.prepare(`
+      INSERT INTO order_items (id, order_id, variant_id, product_id, sku, product_name_bn, product_name_en, variant_label, qty, unit_price, unit_cost_at_sale, line_total)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 2, 1190, 850, 2380)
+    `).run('oi-demo-2', ord2Id, 'var-cur-57-lux', 'prod-curtain-blackout', 'FPG-CUR-57-TEAL', 'তুর্কি ব্ল্যাকআউট ভেলভেট পর্দা', 'Turkish Blackout Velvet Curtain', '5x7 ft (প্রতি পিস) / Luxury');
+
+    db.prepare(`
+      INSERT INTO order_status_history (id, order_id, from_status, to_status, note, changed_by_name, created_at)
+      VALUES (?, ?, NULL, 'pending', 'ক্যাশ অন ডেলিভারি অর্ডার', 'নাজমুল হুদা', ?)
+    `).run('osh-demo-2a', ord2Id, now);
+
+    db.prepare(`
+      INSERT INTO order_status_history (id, order_id, from_status, to_status, note, changed_by, changed_by_name, created_at)
+      VALUES (?, ?, 'pending', 'accepted', 'দোকান থেকে স্টক নিশ্চিত করে অর্ডার গ্রহণ করা হয়েছে', ?, 'আব্দুল করিম (মালিক)', ?)
+    `).run('osh-demo-2b', ord2Id, ownerId, now);
+
+    db.prepare(`
+      INSERT INTO stock_movements (id, variant_id, sku, product_name_bn, variant_label, movement_type, qty_change, qty_before, qty_after, unit_cost, reason, reference_type, reference_id, staff_id, staff_name, created_at)
+      VALUES (?, ?, ?, ?, ?, 'sale', -2, 24, 22, 850, 'Online order accepted: FPG-2611-1002', 'online_order', ?, ?, 'আব্দুল করিম (মালিক)', ?)
+    `).run('sm-demo-3', 'var-cur-57-lux', 'FPG-CUR-57-TEAL', 'তুর্কি ব্ল্যাকআউট ভেলভেট পর্দা', '5x7 ft (প্রতি পিস) / Luxury', ord2Id, ownerId, now);
+
+    // 7. Example POS sale with partial payment -> creates 1 Customer Receivable + 1 partial settlement
+    const posId = 'pos-demo-1';
+    db.prepare(`
+      INSERT INTO pos_sales (
+        id, invoice_no, client_request_id, customer_name, customer_phone,
+        subtotal, discount, total_amount, paid_amount, due_amount, change_amount,
+        payment_method, payment_status, note, staff_id, staff_name, created_at
+      ) VALUES (?, ?, ?, ?, ?, 6800, 300, 6500, 4000, 2500, 0, 'cash', 'partially_paid', 'কাউন্টার থেকে ফোম বিক্রয় (আংশিক বাকি)', ?, 'আব্দুল করিম (মালিক)', ?)
+    `).run(posId, 'INV-POS-1001', 'seed-pos-1001', 'হাজী সাইফুল ইসলাম', '01722334455', ownerId, now);
+
+    db.prepare(`
+      INSERT INTO pos_sale_items (id, pos_sale_id, variant_id, product_id, sku, product_name_bn, product_name_en, variant_label, qty, unit_price, unit_cost_at_sale, line_total)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 6800, 5200, 6800)
+    `).run('psi-demo-1', posId, 'var-rfm-67-std', 'prod-rebonded-foam', 'FPG-FM-67-RBD', 'সুপার হার্ড রিবন্ডেড ফোম (৪ ইঞ্চি)', 'Super Hard Rebonded Foam 4 Inch', '6x7 ft × 4" / Standard');
+
+    db.prepare(`
+      INSERT INTO stock_movements (id, variant_id, sku, product_name_bn, variant_label, movement_type, qty_change, qty_before, qty_after, unit_cost, reason, reference_type, reference_id, staff_id, staff_name, created_at)
+      VALUES (?, ?, ?, ?, ?, 'sale', -1, 15, 14, 5200, 'POS Sale INV-POS-1001', 'pos_sale', ?, ?, 'আব্দুল করিম (মালিক)', ?)
+    `).run('sm-demo-4', 'var-rfm-67-std', 'FPG-FM-67-RBD', 'সুপার হার্ড রিবন্ডেড ফোম (৪ ইঞ্চি)', '6x7 ft × 4" / Standard', posId, ownerId, now);
+
+    // 8. Customer Receivable & Supplier Payable + Partial Payment record
+    const recId = 'led-rec-1';
+    db.prepare(`
+      INSERT INTO ledger_entries (id, ledger_type, party_name, party_phone, source_type, source_id, source_ref, original_amount, settled_amount, outstanding_amount, status, entry_date, note, staff_id, created_at)
+      VALUES (?, 'receivable', 'হাজী সাইফুল ইসলাম', '01722334455', 'pos_sale', ?, 'INV-POS-1001', 2500, 1000, 1500, 'partial', ?, 'INV-POS-1001 এর বাকি (১,০০০ টাকা পরবর্তীতে জমা)', ?, ?)
+    `).run(recId, posId, todayDhaka, ownerId, now);
+
+    db.prepare(`
+      INSERT INTO ledger_settlements (id, ledger_entry_id, amount, payment_method, account_type, reference, note, is_reversal, settlement_date, staff_id, staff_name, created_at)
+      VALUES (?, ?, 1000, 'cash', 'cash', 'REC-101', 'আংশিক বাকি আদায়', 0, ?, ?, 'আব্দুল করিম (মালিক)', ?)
+    `).run('ls-demo-1', recId, todayDhaka, ownerId, now);
+
+    const payLedId = 'led-pay-1';
+    db.prepare(`
+      INSERT INTO ledger_entries (id, ledger_type, party_name, party_phone, source_type, source_id, source_ref, original_amount, settled_amount, outstanding_amount, status, entry_date, note, staff_id, created_at)
+      VALUES (?, 'payable', 'ঢাকা ফোম অ্যান্ড ম্যাট্রেস ইন্ডাস্ট্রিজ', '01715000999', 'purchase', ?, 'PUR-2026-001', 27000, 0, 27000, 'open', ?, 'ক্রয় বিল PUR-2026-001 এর বকেয়া', ?, ?)
+    `).run(payLedId, purchaseId, todayDhaka, ownerId, now);
+
+    // 9. Money transactions matching demo activity
+    const txs = [
+      ['mtx-1', 'sale', 'cash', 4000, 'in', 'POS Sale', 'কাউন্টার বিক্রয় INV-POS-1001 জমা', 'pos_sale', posId],
+      ['mtx-2', 'due_collection', 'cash', 1000, 'in', 'Due Collection', 'বাকি আদায়: হাজী সাইফুল ইসলাম', 'ledger_entry', recId],
+      ['mtx-3', 'purchase', 'bank', 40000, 'out', 'Supplier Purchase', 'ক্রয় পরিশোধ PUR-2026-001', 'purchase', purchaseId],
+      ['mtx-4', 'expense', 'cash', 850, 'out', 'Shop Expense', 'দোকান বিদ্যুৎ বিল ও চা-নাস্তা', 'expense', 'EXP-001'],
+    ];
+    for (const [id, txType, acc, amount, dir, cat, desc, refType, refId] of txs) {
+      db.prepare(`
+        INSERT INTO money_transactions (id, tx_type, account_type, amount, direction, category, description, reference_type, reference_id, tx_date, staff_id, staff_name, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'আব্দুল করিম (মালিক)', ?)
+      `).run(id, txType, acc, amount, dir, cat, desc, refType, refId, todayDhaka, ownerId, now);
+    }
+
+    // 10. Opening cash session for today
+    db.prepare(`
+      INSERT INTO daily_cash_sessions (id, session_date, opening_cash, note, opened_by, opened_by_name)
+      VALUES (?, ?, 40850, 'সকালের প্রারম্ভিক ক্যাশ', ?, 'আব্দুল করিম (মালিক)')
+    `).run(crypto.randomUUID(), todayDhaka, ownerId);
+
+    return { seeded: true };
+  });
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const force = process.argv.includes('--force');
+  const res = seedDemoData(force);
+  console.log(res.seeded ? 'Demo data seeded successfully.' : 'Database already has products; skipped seed (use --force to reset).');
+}
