@@ -12,10 +12,10 @@ export function GalleryPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            শোরুম ও পণ্যের ফটো গ্যালারী ({FB_GALLERY_PHOTOS.length}টি আসল ছবি)
+            পর্দা সেকশন ফটো গ্যালারী ({FB_GALLERY_PHOTOS.length}টি পর্দার ছবি)
           </h1>
           <p className="text-sm text-slate-500">
-            {BUSINESS_INFO.nameBn} — পর্দা, ফোম, সোফা/ডাইনিং কাভার ও ম্যাট্রেসের আসল ছবি
+            {BUSINESS_INFO.nameBn} — দেশী-বিদেশী, চায়না ডিজাইনার ও সিল্ক নেট ঝালর পর্দার আসল কালেকশন
           </p>
         </div>
         <a

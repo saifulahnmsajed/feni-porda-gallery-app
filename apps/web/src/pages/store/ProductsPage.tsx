@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Filter, Search, X } from 'lucide-react';
-import { CATEGORIES, type Product } from '@feni/shared';
-import { api } from '../../lib/api';
+import { Filter, MessageCircle, Search, X } from 'lucide-react';
+import { CATEGORIES, buildGeneralWhatsAppUrl, type Product } from '@feni/shared';
+import { api, resolveImageUrl } from '../../lib/api';
+import { FB_GALLERY_PHOTOS } from '../../lib/fbGallery';
 import { ProductCard } from '../../components/ProductCard';
 import { EmptyState, ErrorBanner, LoadingState } from '../../components/UiStates';
 
@@ -20,6 +21,7 @@ export function ProductsPage() {
   const [maxPrice, setMaxPrice] = useState('');
   const [inStock, setInStock] = useState(false);
   const [sort, setSort] = useState<'newest' | 'price_asc' | 'price_desc'>('newest');
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
   useEffect(() => {
     setQ(searchParams.get('q') || '');
@@ -221,6 +223,74 @@ export function ProductsPage() {
           {products.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
+        </div>
+      )}
+
+      {/* Curtain (পর্দা) Section Full Photo Collection */}
+      {category === 'curtain' && (
+        <section className="mt-10 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-6">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900">
+                পর্দা সেকশন ফটো কালেকশন ({FB_GALLERY_PHOTOS.length}টি ডিজাইন)
+              </h2>
+              <p className="text-xs text-slate-500">
+                আমাদের দোকানের সকল পর্দার ডিজাইন — পছন্দ হলে ছবিতে ক্লিক করে বড় করে দেখুন অথবা WhatsApp-এ অর্ডার করুন
+              </p>
+            </div>
+            <a
+              href={buildGeneralWhatsAppUrl('আসসালামু আলাইকুম, পর্দা সেকশন থেকে একটি পর্দার ডিজাইনের দাম জানতে চাই।')}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+            >
+              <MessageCircle className="h-4 w-4" />
+              WhatsApp-এ পর্দা অর্ডার
+            </a>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
+            {FB_GALLERY_PHOTOS.map((src, idx) => (
+              <button
+                key={src}
+                type="button"
+                onClick={() => setLightboxSrc(src)}
+                className="group relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm hover:border-teal-500 transition"
+              >
+                <img
+                  src={resolveImageUrl(src)}
+                  alt={`পর্দা ডিজাইন #${idx + 1}`}
+                  loading="lazy"
+                  className="h-full w-full object-cover group-hover:scale-105 transition duration-300"
+                />
+                <span className="absolute bottom-1.5 right-1.5 rounded bg-slate-900/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                  পর্দা #{idx + 1}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {lightboxSrc && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4"
+          onClick={() => setLightboxSrc(null)}
+        >
+          <div className="relative max-w-3xl w-full" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setLightboxSrc(null)}
+              className="absolute -top-10 right-0 rounded-full bg-white/20 p-2 text-white hover:bg-white/30"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <img
+              src={resolveImageUrl(lightboxSrc)}
+              alt="পর্দা প্রিভিউ"
+              className="w-full max-h-[80vh] object-contain rounded-2xl bg-black"
+            />
+          </div>
         </div>
       )}
     </div>

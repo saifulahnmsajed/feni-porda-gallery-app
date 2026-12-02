@@ -139,19 +139,19 @@ export function HomePage() {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-              শোরুম ফটো গ্যালারী ({FB_GALLERY_PHOTOS.length}টি আসল ছবি)
+              পর্দা কালেকশন গ্যালারী ({FB_GALLERY_PHOTOS.length}টি পর্দার ছবি)
             </h2>
-            <p className="text-xs text-slate-500">আমাদের Facebook পেজ থেকে সংগৃহীত পর্দা, ফোম ও কাভারের কালেকশন</p>
+            <p className="text-xs text-slate-500">আমাদের পর্দা সেকশনের আসল ডিজাইন ও কালার কালেকশন</p>
           </div>
-          <Link to="/gallery" className="text-sm font-semibold text-teal-700 hover:underline">
-            সব {FB_GALLERY_PHOTOS.length}টি ছবি দেখুন →
+          <Link to="/products?category=curtain" className="text-sm font-semibold text-teal-700 hover:underline">
+            সব {FB_GALLERY_PHOTOS.length}টি পর্দা দেখুন →
           </Link>
         </div>
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
           {FB_GALLERY_PHOTOS.slice(0, 12).map((src, i) => (
             <Link
               key={src}
-              to="/gallery"
+              to="/products?category=curtain"
               className="aspect-square overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm hover:border-teal-500 transition"
             >
               <img
