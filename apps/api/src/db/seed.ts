@@ -133,7 +133,7 @@ export function seedDemoData(force = false): { seeded: boolean } {
         nameEn: 'Royal Pocket Spring Mattress',
         descriptionBn: 'ইউরোপীয় স্টাইলের ইন্ডিভিজুয়াল পকেট স্প্রিং ও মেমোরি ফোম লেয়ার যুক্ত হোটেল-গ্রেড ম্যাট্রেস।',
         descriptionEn: 'Luxury hotel-grade pocket spring mattress with zero partner disturbance and plush memory foam top.',
-        images: ['/images/fb/gallery/photo-015.jpg'],
+        images: ['/images/fb/gallery/photo-016.jpg'],
         featured: 1,
         variants: [
           { id: 'var-spr-67-lux', sku: 'FPG-SPR-67-LUX', size: '6x7 ft (৬/৭ ফিট)', qualityGrade: 'Luxury', materialOrColor: 'Euro Top White', purchaseCost: 14500, sellingPrice: 19500, offerPrice: null, stockQty: 5, lowStockThreshold: 2 },

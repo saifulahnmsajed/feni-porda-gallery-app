@@ -43,7 +43,7 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     nameEn: 'Royal Pocket Spring Mattress',
     descriptionBn: 'ইউরোপীয় স্টাইলের ইন্ডিভিজুয়াল পকেট স্প্রিং ও মেমোরি ফোম লেয়ার যুক্ত হোটেল-গ্রেড ম্যাট্রেস।',
     descriptionEn: 'Luxury hotel-grade pocket spring mattress with plush memory foam top.',
-    images: ['/images/fb/gallery/photo-015.jpg'],
+    images: ['/images/fb/gallery/photo-016.jpg'],
     status: 'active',
     featured: true,
     variants: [
