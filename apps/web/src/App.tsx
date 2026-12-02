@@ -1,4 +1,6 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import React from 'react';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { IS_STATIC_DEMO } from './lib/api';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { SettingsProvider } from './context/SettingsContext';
@@ -27,11 +29,12 @@ import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
 import { InvoicePage } from './pages/admin/InvoicePage';
 
 export function App() {
+  const Router = IS_STATIC_DEMO ? HashRouter : BrowserRouter;
   return (
     <SettingsProvider>
       <AuthProvider>
         <CartProvider>
-          <BrowserRouter>
+          <Router>
             <Routes>
               {/* Storefront Routes */}
               <Route path="/" element={<StoreLayout><HomePage /></StoreLayout>} />
@@ -61,7 +64,7 @@ export function App() {
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
-          </BrowserRouter>
+          </Router>
         </CartProvider>
       </AuthProvider>
     </SettingsProvider>
