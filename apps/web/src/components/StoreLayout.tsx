@@ -108,6 +108,12 @@ export function StoreLayout({ children }: { children: React.ReactNode }) {
               পণ্যসমূহ
             </Link>
             <Link
+              to="/gallery"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-800"
+            >
+              গ্যালারী (Photos)
+            </Link>
+            <Link
               to="/track"
               className="hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:text-teal-800"
             >

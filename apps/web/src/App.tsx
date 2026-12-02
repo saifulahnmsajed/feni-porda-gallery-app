@@ -15,6 +15,7 @@ import { CheckoutPage } from './pages/store/CheckoutPage';
 import { TrackOrderPage } from './pages/store/TrackOrderPage';
 import { AccountPage } from './pages/store/AccountPage';
 import { OfflinePage } from './pages/store/OfflinePage';
+import { GalleryPage } from './pages/store/GalleryPage';
 
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
@@ -45,6 +46,7 @@ export function App() {
               <Route path="/track" element={<StoreLayout><TrackOrderPage /></StoreLayout>} />
               <Route path="/orders/:orderRef" element={<StoreLayout><TrackOrderPage /></StoreLayout>} />
               <Route path="/account" element={<StoreLayout><AccountPage /></StoreLayout>} />
+              <Route path="/gallery" element={<StoreLayout><GalleryPage /></StoreLayout>} />
               <Route path="/offline" element={<StoreLayout><OfflinePage /></StoreLayout>} />
 
               {/* Invoice Print Route */}

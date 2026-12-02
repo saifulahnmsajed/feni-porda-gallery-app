@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle, MapPin, MessageCircle, ShieldCheck, Truck } from 'lucide-react';
 import { BUSINESS_INFO, CATEGORIES, buildGeneralWhatsAppUrl, type Product } from '@feni/shared';
 import { api, resolveImageUrl } from '../../lib/api';
+import { FB_GALLERY_PHOTOS } from '../../lib/fbGallery';
 import { ProductCard } from '../../components/ProductCard';
 import { ErrorBanner, LoadingState } from '../../components/UiStates';
 
@@ -131,6 +132,37 @@ export function HomePage() {
             ))}
           </div>
         )}
+      </section>
+
+      {/* Real Showroom Photo Gallery Preview */}
+      <section className="mx-auto max-w-7xl px-4 pb-12">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+              শোরুম ফটো গ্যালারী ({FB_GALLERY_PHOTOS.length}টি আসল ছবি)
+            </h2>
+            <p className="text-xs text-slate-500">আমাদের Facebook পেজ থেকে সংগৃহীত পর্দা, ফোম ও কাভারের কালেকশন</p>
+          </div>
+          <Link to="/gallery" className="text-sm font-semibold text-teal-700 hover:underline">
+            সব {FB_GALLERY_PHOTOS.length}টি ছবি দেখুন →
+          </Link>
+        </div>
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+          {FB_GALLERY_PHOTOS.slice(0, 12).map((src, i) => (
+            <Link
+              key={src}
+              to="/gallery"
+              className="aspect-square overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm hover:border-teal-500 transition"
+            >
+              <img
+                src={resolveImageUrl(src)}
+                alt={`Showroom photo ${i + 1}`}
+                loading="lazy"
+                className="h-full w-full object-cover hover:scale-105 transition"
+              />
+            </Link>
+          ))}
+        </div>
       </section>
     </div>
   );

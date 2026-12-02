@@ -118,7 +118,7 @@ export function seedDemoData(force = false): { seeded: boolean } {
         nameEn: 'Orthopedic Mattress 6/7 Premium',
         descriptionBn: 'কোমর ও মেরুদণ্ডের আরামের জন্য হাই-ডেনসিটি রিবন্ডেড ফোম ও সফট কুইল্টেড জ্যাকার্ড কাপড়ে তৈরি প্রিমিয়াম অর্থোপেডিক ম্যাট্রেস।',
         descriptionEn: 'High-density rebonded core orthopedic mattress with breathable quilted jacquard fabric for optimal spinal support.',
-        images: ['/images/products/orthopedic-mattress.svg'],
+        images: ['/images/fb/gallery/photo-010.jpg'],
         featured: 1,
         variants: [
           { id: 'var-ortho-67-prem', sku: 'FPG-MAT-67-PRM', size: '6x7 ft (৬/৭ ফিট)', qualityGrade: 'Premium', materialOrColor: 'Jacquard Cream', purchaseCost: 9500, sellingPrice: 13500, offerPrice: 12500, stockQty: 12, lowStockThreshold: 3 },
@@ -133,7 +133,7 @@ export function seedDemoData(force = false): { seeded: boolean } {
         nameEn: 'Royal Pocket Spring Mattress',
         descriptionBn: 'ইউরোপীয় স্টাইলের ইন্ডিভিজুয়াল পকেট স্প্রিং ও মেমোরি ফোম লেয়ার যুক্ত হোটেল-গ্রেড ম্যাট্রেস।',
         descriptionEn: 'Luxury hotel-grade pocket spring mattress with zero partner disturbance and plush memory foam top.',
-        images: ['/images/products/spring-mattress.svg'],
+        images: ['/images/fb/gallery/photo-015.jpg'],
         featured: 1,
         variants: [
           { id: 'var-spr-67-lux', sku: 'FPG-SPR-67-LUX', size: '6x7 ft (৬/৭ ফিট)', qualityGrade: 'Luxury', materialOrColor: 'Euro Top White', purchaseCost: 14500, sellingPrice: 19500, offerPrice: null, stockQty: 5, lowStockThreshold: 2 },
@@ -147,7 +147,7 @@ export function seedDemoData(force = false): { seeded: boolean } {
         nameEn: 'Super Hard Rebonded Foam 4 Inch',
         descriptionBn: 'টেকসই এবং বসে না যাওয়া ১০০ ডেনসিটির রিবন্ডেড ফোম। দীর্ঘদিন ব্যবহারেও আকৃতি ঠিক থাকে।',
         descriptionEn: 'Durable 100-density rebonded foam sheet engineered against sagging for long-term support.',
-        images: ['/images/products/rebonded-foam.svg'],
+        images: ['/images/fb/gallery/photo-020.jpg'],
         featured: 1,
         variants: [
           { id: 'var-rfm-67-std', sku: 'FPG-FM-67-RBD', size: '6x7 ft × 4"', qualityGrade: 'Standard', materialOrColor: 'Mixed Rebonded', purchaseCost: 5200, sellingPrice: 7200, offerPrice: 6800, stockQty: 14, lowStockThreshold: 4 },
@@ -162,7 +162,7 @@ export function seedDemoData(force = false): { seeded: boolean } {
         nameEn: 'Comfy Soft PU Foam 5 Inch',
         descriptionBn: 'নরম ও আরামদায়ক ৩২ ডেনসিটি সফট পিইউ ফোম, প্রতিদিনের ঘুম ও গেস্ট রুমের জন্য আদর্শ।',
         descriptionEn: 'Plush 32-density PU soft foam offering cozy cushioning for everyday bedrooms.',
-        images: ['/images/products/soft-foam.svg'],
+        images: ['/images/fb/gallery/photo-025.jpg'],
         featured: 0,
         variants: [
           { id: 'var-sfm-67-std', sku: 'FPG-FM-67-SFT', size: '6x7 ft × 5"', qualityGrade: 'Premium', materialOrColor: 'Teal Core PU', purchaseCost: 4800, sellingPrice: 6800, offerPrice: null, stockQty: 6, lowStockThreshold: 2 },
@@ -176,7 +176,7 @@ export function seedDemoData(force = false): { seeded: boolean } {
         nameEn: 'Hotel Grade Microfiber Pillow',
         descriptionBn: 'অ্যান্টি-অ্যালার্জিক সিলিকনাইজড মাইক্রোফাইবার ফিলিং সহ নরম ও ফ্লাফি বালিশ।',
         descriptionEn: 'Hypoallergenic siliconized microfiber pillow with breathable cotton shell.',
-        images: ['/images/products/fiber-pillow.svg'],
+        images: ['/images/fb/gallery/photo-030.jpg'],
         featured: 1,
         variants: [
           { id: 'var-pil-std-prm', sku: 'FPG-PIL-STD-PRM', size: '18x28 inch (স্ট্যান্ডার্ড)', qualityGrade: 'Premium', materialOrColor: 'Pure White Cotton', purchaseCost: 420, sellingPrice: 750, offerPrice: 650, stockQty: 35, lowStockThreshold: 8 },
@@ -191,7 +191,7 @@ export function seedDemoData(force = false): { seeded: boolean } {
         nameEn: 'Waterproof Zipper Mattress Cover',
         descriptionBn: 'পানি প্রতিরোধী টিপিইউ লেমিনেটেড জিপার যুক্ত ম্যাট্রেস কাভার, যা ম্যাট্রেসকে দাগ ও ধুলাবালি থেকে সুরক্ষা দেয়।',
         descriptionEn: 'Waterproof zippered mattress protector guarding against spills, dust mites, and stains.',
-        images: ['/images/products/mattress-cover.svg'],
+        images: ['/images/fb/gallery/photo-035.jpg'],
         featured: 0,
         variants: [
           { id: 'var-mcov-67-prm', sku: 'FPG-MCOV-67-PRM', size: '6x7 ft × 6"', qualityGrade: 'Premium', materialOrColor: 'Emerald Teal', purchaseCost: 950, sellingPrice: 1450, offerPrice: 1290, stockQty: 16, lowStockThreshold: 4 },
@@ -206,7 +206,7 @@ export function seedDemoData(force = false): { seeded: boolean } {
         nameEn: 'Heavy Twill Cotton Foam Cover',
         descriptionBn: 'মজবুত চেইন ও প্রিমিয়াম টুইল কটন ফ্যাব্রিকের তৈরি ধোয়াযোগ্য ফোম কাভার।',
         descriptionEn: 'Washable heavy twill cotton foam cover with reinforced concealed zipper.',
-        images: ['/images/products/foam-cover.svg'],
+        images: ['/images/fb/gallery/photo-040.jpg'],
         featured: 0,
         variants: [
           { id: 'var-fcov-67-std', sku: 'FPG-FCOV-67-STD', size: '6x7 ft × 4"', qualityGrade: 'Standard', materialOrColor: 'Maroon Geometric', purchaseCost: 650, sellingPrice: 990, offerPrice: null, stockQty: 20, lowStockThreshold: 5 },
@@ -220,7 +220,7 @@ export function seedDemoData(force = false): { seeded: boolean } {
         nameEn: 'Cotton Embroidered Pillow Cover (Pair)',
         descriptionBn: '১০০% কম্বড কটন ফেব্রিকে সূক্ষ্ম পাতার এমব্রয়ডারি করা আরামদায়ক বালিশের কাভার (জোড়া)।',
         descriptionEn: 'Soft 100% combed cotton pillow cover pair with subtle botanical trim.',
-        images: ['/images/products/pillow-cover.svg'],
+        images: ['/images/fb/gallery/photo-045.jpg'],
         featured: 0,
         variants: [
           { id: 'var-pcov-std-prm', sku: 'FPG-PCOV-STD-PRM', size: '18x28 inch (Pair)', qualityGrade: 'Premium', materialOrColor: 'Sage & Ivory', purchaseCost: 240, sellingPrice: 450, offerPrice: 390, stockQty: 28, lowStockThreshold: 6 },
@@ -234,7 +234,7 @@ export function seedDemoData(force = false): { seeded: boolean } {
         nameEn: 'Feni Porda Gallery Special Collection Curtain',
         descriptionBn: 'আমাদের শোরুমের বিশাল কালেকশন থেকে বাছাইকৃত আধুনিক ও টেকসই ডিজাইনের পর্দা, আইলেট রিং সহ রেডি-টু-হ্যাং।',
         descriptionEn: 'Signature curtain collection from Feni Porda Gallery with stainless steel grommet rings.',
-        images: ['/images/fb/curtain-col-1.jpg', '/images/fb/curtain-col-2.jpg', '/images/products/blackout-curtain.svg'],
+        images: ['/images/fb/curtain-col-1.jpg', '/images/fb/curtain-col-2.jpg', '/images/fb/gallery/photo-005.jpg'],
         featured: 1,
         variants: [
           { id: 'var-cur-57-lux', sku: 'FPG-CUR-57-TEAL', size: '5x7 ft (প্রতি পিস)', qualityGrade: 'Luxury', materialOrColor: 'Special Emerald Design', purchaseCost: 850, sellingPrice: 1350, offerPrice: 1190, stockQty: 22, lowStockThreshold: 5 },

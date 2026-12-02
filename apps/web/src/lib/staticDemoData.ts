@@ -25,7 +25,7 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     nameEn: 'Orthopedic Mattress 6/7 Premium',
     descriptionBn: 'কোমর ও মেরুদণ্ডের আরামের জন্য হাই-ডেনসিটি রিবন্ডেড ফোম ও সফট কুইল্টেড জ্যাকার্ড কাপড়ে তৈরি প্রিমিয়াম অর্থোপেডিক ম্যাট্রেস।',
     descriptionEn: 'High-density rebonded core orthopedic mattress with quilted jacquard fabric.',
-    images: ['/images/products/orthopedic-mattress.svg'],
+    images: ['/images/fb/gallery/photo-010.jpg'],
     status: 'active',
     featured: true,
     variants: [
@@ -43,7 +43,7 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     nameEn: 'Royal Pocket Spring Mattress',
     descriptionBn: 'ইউরোপীয় স্টাইলের ইন্ডিভিজুয়াল পকেট স্প্রিং ও মেমোরি ফোম লেয়ার যুক্ত হোটেল-গ্রেড ম্যাট্রেস।',
     descriptionEn: 'Luxury hotel-grade pocket spring mattress with plush memory foam top.',
-    images: ['/images/products/spring-mattress.svg'],
+    images: ['/images/fb/gallery/photo-015.jpg'],
     status: 'active',
     featured: true,
     variants: [
@@ -60,7 +60,7 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     nameEn: 'Super Hard Rebonded Foam 4 Inch',
     descriptionBn: 'টেকসই এবং বসে না যাওয়া ১০০ ডেনসিটির রিবন্ডেড ফোম।',
     descriptionEn: 'Durable 100-density rebonded foam sheet.',
-    images: ['/images/products/rebonded-foam.svg'],
+    images: ['/images/fb/gallery/photo-020.jpg'],
     status: 'active',
     featured: true,
     variants: [
@@ -78,7 +78,7 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     nameEn: 'Comfy Soft PU Foam 5 Inch',
     descriptionBn: 'নরম ও আরামদায়ক ৩২ ডেনসিটি সফট পিইউ ফোম।',
     descriptionEn: 'Plush 32-density PU soft foam.',
-    images: ['/images/products/soft-foam.svg'],
+    images: ['/images/fb/gallery/photo-025.jpg'],
     status: 'active',
     featured: false,
     variants: [
@@ -95,7 +95,7 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     nameEn: 'Hotel Grade Microfiber Pillow',
     descriptionBn: 'অ্যান্টি-অ্যালার্জিক সিলিকনাইজড মাইক্রোফাইবার ফিলিং সহ নরম ও ফ্লাফি বালিশ।',
     descriptionEn: 'Hypoallergenic siliconized microfiber pillow.',
-    images: ['/images/products/fiber-pillow.svg'],
+    images: ['/images/fb/gallery/photo-030.jpg'],
     status: 'active',
     featured: true,
     variants: [
@@ -112,7 +112,7 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     nameEn: 'Waterproof Zipper Mattress Cover',
     descriptionBn: 'পানি প্রতিরোধী টিপিইউ লেমিনেটেড জিপার যুক্ত ম্যাট্রেস কাভার।',
     descriptionEn: 'Waterproof zippered mattress protector.',
-    images: ['/images/products/mattress-cover.svg'],
+    images: ['/images/fb/gallery/photo-035.jpg'],
     status: 'active',
     featured: false,
     variants: [
@@ -129,7 +129,7 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     nameEn: 'Heavy Twill Cotton Foam Cover',
     descriptionBn: 'মজবুত চেইন ও প্রিমিয়াম টুইল কটন ফ্যাব্রিকের তৈরি ধোয়াযোগ্য ফোম কাভার।',
     descriptionEn: 'Washable heavy twill cotton foam cover.',
-    images: ['/images/products/foam-cover.svg'],
+    images: ['/images/fb/gallery/photo-040.jpg'],
     status: 'active',
     featured: false,
     variants: [
@@ -146,7 +146,7 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     nameEn: 'Cotton Embroidered Pillow Cover (Pair)',
     descriptionBn: '১০০% কম্বড কটন ফেব্রিকে সূক্ষ্ম পাতার এমব্রয়ডারি করা বালিশের কাভার।',
     descriptionEn: 'Soft 100% combed cotton pillow cover pair.',
-    images: ['/images/products/pillow-cover.svg'],
+    images: ['/images/fb/gallery/photo-045.jpg'],
     status: 'active',
     featured: false,
     variants: [
