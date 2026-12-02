@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import { DEFAULT_DELIVERY_AREAS, BUSINESS_INFO, getDhakaDateString } from '@feni/shared';
 import { getDb, withTransaction } from './connection.js';
@@ -270,6 +272,58 @@ export function seedDemoData(force = false): { seeded: boolean } {
         ],
       },
     ];
+
+    // Add all downloaded Facebook Curtain gallery photos as real Curtain products
+    const galleryDir = path.resolve(process.cwd(), '../web/public/images/fb/gallery');
+    if (fs.existsSync(galleryDir)) {
+      const files = fs.readdirSync(galleryDir).filter((f) => f.endsWith('.jpg')).sort();
+      files.forEach((fname, idx) => {
+        const num = String(idx + 1).padStart(3, '0');
+        const tiers = [
+          { label: 'সিল্ক ও নেট পর্দা', grade: 'Standard', cost: 380, sell: 550, offer: null },
+          { label: 'চায়না ডিজাইনার পর্দা', grade: 'Premium', cost: 600, sell: 950, offer: 850 },
+          { label: 'প্রিমিয়াম ভেলভেট/ব্ল্যাকআউট পর্দা', grade: 'Luxury', cost: 820, sell: 1350, offer: 1190 },
+        ];
+        const t = tiers[idx % tiers.length];
+        productsData.push({
+          id: `prod-fb-curtain-${num}`,
+          categoryId: 'curtain',
+          slug: `curtain-design-${num}`,
+          nameBn: `${t.label} #${num}`,
+          nameEn: `Feni Porda Curtain Design #${num}`,
+          descriptionBn: `ফেনী পর্দা গ্যালারীর নিজস্ব কারিগর দ্বারা তৈরি পর্দা ডিজাইন #${num}। ৪ কুচি ও ৬ কুচি উভয় সাইজে অর্ডার করা যাবে।`,
+          descriptionEn: `Feni Porda Gallery custom curtain design #${num}, available in 4-pleat and 6-pleat sizes.`,
+          images: [`/images/fb/gallery/${fname}`],
+          featured: 0,
+          variants: [
+            {
+              id: `var-fb-cur-${num}-4k`,
+              sku: `FPG-CUR-${num}-4K`,
+              size: '5x7 ft (৪ কুচি)',
+              qualityGrade: t.grade,
+              materialOrColor: `Design #${num}`,
+              purchaseCost: t.cost,
+              sellingPrice: t.sell,
+              offerPrice: t.offer,
+              stockQty: 15,
+              lowStockThreshold: 4,
+            },
+            {
+              id: `var-fb-cur-${num}-6k`,
+              sku: `FPG-CUR-${num}-6K`,
+              size: '6x7 ft (৬ কুচি)',
+              qualityGrade: t.grade,
+              materialOrColor: `Design #${num}`,
+              purchaseCost: t.cost + 150,
+              sellingPrice: t.sell + 250,
+              offerPrice: t.offer ? t.offer + 200 : null,
+              stockQty: 10,
+              lowStockThreshold: 3,
+            },
+          ],
+        });
+      });
+    }
 
     for (const p of productsData) {
       db.prepare(`

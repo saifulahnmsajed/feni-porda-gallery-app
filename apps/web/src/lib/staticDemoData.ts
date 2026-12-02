@@ -1,4 +1,5 @@
 import { BUSINESS_INFO, DEFAULT_DELIVERY_AREAS, type Product, type ShopSettings } from '@feni/shared';
+import { FB_GALLERY_PHOTOS } from './fbGallery';
 
 const NOW = '2026-12-03T00:00:00.000Z';
 
@@ -206,4 +207,59 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     createdAt: NOW,
     updatedAt: NOW,
   },
+  ...FB_GALLERY_PHOTOS.map((img, idx): Product => {
+    const num = String(idx + 1).padStart(3, '0');
+    const tiers = [
+      { label: 'সিল্ক ও নেট পর্দা', grade: 'Standard', sell: 550, offer: null },
+      { label: 'চায়না ডিজাইনার পর্দা', grade: 'Premium', sell: 950, offer: 850 },
+      { label: 'প্রিমিয়াম ভেলভেট/ব্ল্যাকআউট পর্দা', grade: 'Luxury', sell: 1350, offer: 1190 },
+    ];
+    const t = tiers[idx % tiers.length];
+    return {
+      id: `prod-fb-curtain-${num}`,
+      categoryId: 'curtain',
+      slug: `curtain-design-${num}`,
+      nameBn: `${t.label} #${num}`,
+      nameEn: `Feni Porda Curtain Design #${num}`,
+      descriptionBn: `ফেনী পর্দা গ্যালারীর নিজস্ব কারিগর দ্বারা তৈরি পর্দা ডিজাইন #${num}। ৪ কুচি ও ৬ কুচি উভয় সাইজে অর্ডার করা যাবে।`,
+      descriptionEn: `Feni Porda Gallery custom curtain design #${num}.`,
+      images: [img],
+      status: 'active',
+      featured: false,
+      variants: [
+        {
+          id: `var-fb-cur-${num}-4k`,
+          productId: `prod-fb-curtain-${num}`,
+          sku: `FPG-CUR-${num}-4K`,
+          size: '5x7 ft (৪ কুচি)',
+          qualityGrade: t.grade,
+          materialOrColor: `Design #${num}`,
+          sellingPrice: t.sell,
+          offerPrice: t.offer,
+          stockQty: 15,
+          lowStockThreshold: 4,
+          isActive: true,
+          createdAt: NOW,
+          updatedAt: NOW,
+        },
+        {
+          id: `var-fb-cur-${num}-6k`,
+          productId: `prod-fb-curtain-${num}`,
+          sku: `FPG-CUR-${num}-6K`,
+          size: '6x7 ft (৬ কুচি)',
+          qualityGrade: t.grade,
+          materialOrColor: `Design #${num}`,
+          sellingPrice: t.sell + 250,
+          offerPrice: t.offer ? t.offer + 200 : null,
+          stockQty: 10,
+          lowStockThreshold: 3,
+          isActive: true,
+          createdAt: NOW,
+          updatedAt: NOW,
+        },
+      ],
+      createdAt: NOW,
+      updatedAt: NOW,
+    };
+  }),
 ];
