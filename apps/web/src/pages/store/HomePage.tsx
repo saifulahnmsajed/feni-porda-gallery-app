@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle, MapPin, MessageCircle, ShieldCheck, Truck } from 'lucide-react';
 import { BUSINESS_INFO, CATEGORIES, buildGeneralWhatsAppUrl, type Product } from '@feni/shared';
-import { api } from '../../lib/api';
+import { api, resolveImageUrl } from '../../lib/api';
 import { ProductCard } from '../../components/ProductCard';
 import { ErrorBanner, LoadingState } from '../../components/UiStates';
 
@@ -42,7 +42,7 @@ export function HomePage() {
               ঘরের আরাম ও সৌন্দর্যে <span className="text-amber-300">{BUSINESS_INFO.nameBn}</span>
             </h1>
             <p className="mt-3 text-sm sm:text-base text-teal-100 leading-relaxed">
-              উন্নতমানের অর্থোপেডিক ও স্প্রিং ম্যাট্রেস, সুপার হার্ড ফোম, বালিশ, জিপার কাভার এবং তুর্কি ব্ল্যাকআউট পর্দা — সরাসরি ফেনী শোরুম থেকে সারা বাংলাদেশে ডেলিভারি।
+              {BUSINESS_INFO.taglineBn}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
@@ -64,26 +64,25 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur-sm">
-              <Truck className="h-6 w-6 text-amber-300 mb-2" />
-              <div className="font-bold text-sm">দ্রুত ডেলিভারি</div>
-              <div className="text-xs text-teal-100 mt-0.5">ফেনী শহরে মাত্র ৳৬০ এবং শোরুম পিকআপ ফ্রি</div>
+          <div className="space-y-3">
+            <div className="overflow-hidden rounded-2xl border border-white/20 shadow-lg">
+              <img
+                src={resolveImageUrl('/images/fb/cover.jpg')}
+                alt={`${BUSINESS_INFO.nameBn} শোরুম`}
+                className="w-full h-48 sm:h-56 object-cover"
+              />
             </div>
-            <div className="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur-sm">
-              <ShieldCheck className="h-6 w-6 text-amber-300 mb-2" />
-              <div className="font-bold text-sm">অরিজিনাল কোয়ালিটি</div>
-              <div className="text-xs text-teal-100 mt-0.5">সঠিক সাইজ, গ্রেড ও মূল্যের নিশ্চয়তা</div>
-            </div>
-            <div className="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur-sm">
-              <CheckCircle className="h-6 w-6 text-amber-300 mb-2" />
-              <div className="font-bold text-sm">সহজ পেমেন্ট</div>
-              <div className="text-xs text-teal-100 mt-0.5">Cash on Delivery, bKash ও Nagad ({BUSINESS_INFO.phone})</div>
-            </div>
-            <div className="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur-sm">
-              <MessageCircle className="h-6 w-6 text-amber-300 mb-2" />
-              <div className="font-bold text-sm">সরাসরি সাপোর্ট</div>
-              <div className="text-xs text-teal-100 mt-0.5">সকাল ৯টা – রাত ১০টা পর্যন্ত শোরুম সেবা</div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl bg-white/10 border border-white/15 p-3.5 backdrop-blur-sm">
+                <Truck className="h-5 w-5 text-amber-300 mb-1" />
+                <div className="font-bold text-xs sm:text-sm">দ্রুত ডেলিভারি</div>
+                <div className="text-[11px] text-teal-100 mt-0.5">ফেনী শহরে ৳৬০ ও শোরুম পিকআপ ফ্রি</div>
+              </div>
+              <div className="rounded-2xl bg-white/10 border border-white/15 p-3.5 backdrop-blur-sm">
+                <ShieldCheck className="h-5 w-5 text-amber-300 mb-1" />
+                <div className="font-bold text-xs sm:text-sm">পাইকারী ও খুচরা</div>
+                <div className="text-[11px] text-teal-100 mt-0.5">নিজস্ব কারিগরের তৈরি মানসম্মত পণ্য</div>
+              </div>
             </div>
           </div>
         </div>

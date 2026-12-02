@@ -17,6 +17,7 @@ import { BUSINESS_INFO, buildGeneralWhatsAppUrl } from '@feni/shared';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
+import { resolveImageUrl } from '../lib/api';
 
 export function StoreLayout({ children }: { children: React.ReactNode }) {
   const { totalItems } = useCart();
@@ -67,9 +68,11 @@ export function StoreLayout({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur no-print">
         <div className="mx-auto max-w-7xl px-4 py-3 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <div className="h-10 w-10 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-              ফ
-            </div>
+            <img
+              src={resolveImageUrl('/images/fb/logo.jpg')}
+              alt={BUSINESS_INFO.nameBn}
+              className="h-10 w-10 rounded-xl object-cover border border-teal-200 shadow-sm"
+            />
             <div>
               <div className="text-base sm:text-lg font-bold text-teal-900 leading-tight">
                 {BUSINESS_INFO.nameBn}
@@ -161,9 +164,10 @@ export function StoreLayout({ children }: { children: React.ReactNode }) {
         <div className="mx-auto max-w-7xl grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm text-slate-600">
           <div>
             <h4 className="font-bold text-teal-900 text-base">{BUSINESS_INFO.nameBn}</h4>
-            <p className="text-xs text-slate-500">{BUSINESS_INFO.nameEn}</p>
+            <p className="text-xs text-slate-500">{BUSINESS_INFO.nameEn} • {BUSINESS_INFO.proprietor}</p>
             <p className="mt-2">{BUSINESS_INFO.addressBn}</p>
             <p className="text-xs text-slate-500">{BUSINESS_INFO.addressEn}</p>
+            <p className="mt-2 text-xs text-slate-600">{BUSINESS_INFO.taglineBn}</p>
           </div>
           <div>
             <h4 className="font-semibold text-slate-800 mb-2">গ্রাহক সেবা ও তথ্য</h4>
@@ -171,11 +175,15 @@ export function StoreLayout({ children }: { children: React.ReactNode }) {
               <li><Link to="/products" className="hover:text-teal-700">সকল পণ্য (All Products)</Link></li>
               <li><Link to="/track" className="hover:text-teal-700">অর্ডার ট্র্যাকিং (Track Order)</Link></li>
               <li><Link to="/account" className="hover:text-teal-700">আমার অর্ডার ও ঠিকানা</Link></li>
+              <li><a href={BUSINESS_INFO.facebookUrl} target="_blank" rel="noreferrer" className="hover:text-teal-700">Facebook পেজ</a></li>
+              <li><a href={BUSINESS_INFO.youtubeUrl} target="_blank" rel="noreferrer" className="hover:text-teal-700">YouTube চ্যানেল</a></li>
             </ul>
           </div>
           <div>
             <h4 className="font-semibold text-slate-800 mb-2">যোগাযোগ ও পেমেন্ট</h4>
-            <p>ফোন / হোয়াটসঅ্যাপ: <strong className="text-slate-900">{BUSINESS_INFO.phone}</strong></p>
+            <p>WhatsApp: <strong className="text-slate-900">{BUSINESS_INFO.phone}</strong></p>
+            <p className="text-xs mt-0.5">শোরুম ফোন: {BUSINESS_INFO.secondaryPhones.join(' • ')}</p>
+            <p className="text-xs mt-0.5">ইমেইল: {BUSINESS_INFO.email}</p>
             <p className="mt-1">bKash / Nagad / Cash on Delivery</p>
             <a
               href={buildGeneralWhatsAppUrl()}
