@@ -213,6 +213,23 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     updatedAt: NOW,
   },
   {
+    id: 'prod-fiber-cushion-14',
+    categoryId: 'pillow',
+    slug: 'fiber-cushion-balish-14-14',
+    nameBn: 'ফাইবার কুশন বালিশ (১৪×১৪ ইঞ্চি)',
+    nameEn: 'Fiber Cushion Balish (14×14 inch)',
+    descriptionBn: 'নরম ও ফ্লাফি হাই-গ্রেড ফাইবার ফিলিং সহ ১৪×১৪ ইঞ্চি কুশন বালিশ — সোফা, বিছানা ও ড্রয়িং রুমের কুশন কাভারের জন্য উপযোগী।',
+    descriptionEn: 'Soft and fluffy 14×14 inch fiber cushion pillow insert for sofa, bed, and living room cushion covers.',
+    images: ['/images/products/fiber-cushion-balish.png'],
+    status: 'active',
+    featured: true,
+    variants: [
+      { id: 'var-fcsh-14-14', productId: 'prod-fiber-cushion-14', sku: 'FPG-CSH-14-14', size: '14×14 inch (১৪×১৪ ইঞ্চি)', qualityGrade: 'Standard', materialOrColor: 'Pure White Fiber', sellingPrice: 120, offerPrice: null, stockQty: 60, lowStockThreshold: 10, isActive: true, createdAt: NOW, updatedAt: NOW },
+    ],
+    createdAt: NOW,
+    updatedAt: NOW,
+  },
+  {
     id: 'prod-mattress-cover',
     categoryId: 'mattress_cover',
     slug: 'waterproof-zipper-mattress-cover',
