@@ -294,6 +294,9 @@ export function getStaticDemoHandler(prop: string | symbol, getToken: () => stri
         if (!params?.includeAll) {
           list = list.filter((p) => p.status === 'active');
         }
+        if (params?.status && params.status !== 'all') {
+          list = list.filter((p) => p.status === params.status);
+        }
         if (params?.category && params.category !== 'all') {
           list = list.filter((p) => p.categoryId === params.category);
         }
