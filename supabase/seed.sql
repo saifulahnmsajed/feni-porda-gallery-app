@@ -11,8 +11,8 @@ INSERT INTO public.shop_settings (
   'Haque Plaza, SSK Road, Feni',
   '01617500196',
   '01617500196',
-  '01617500196',
-  'Personal',
+  '01918244690',
+  'Merchant',
   '["cod","bkash","nagad"]'::jsonb,
   '[
     {"id":"feni-town","nameBn":"ফেনী শহর","nameEn":"Feni Town","fee":60,"enabled":true},

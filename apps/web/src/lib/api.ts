@@ -56,6 +56,40 @@ export const api: FeniApiClient = IS_STATIC_DEMO
                   p.variants.some((v) => v.sku.toLowerCase().includes(q)),
               );
             }
+            if (params?.size) {
+              const s = String(params.size).toLowerCase();
+              list = list.filter((p) => p.variants.some((v) => v.size.toLowerCase().includes(s)));
+            }
+            if (params?.grade) {
+              const g = String(params.grade).toLowerCase();
+              list = list.filter((p) => p.variants.some((v) => v.qualityGrade.toLowerCase() === g));
+            }
+            if (params?.inStock) {
+              list = list.filter((p) => p.variants.some((v) => v.stockQty > 0));
+            }
+            if (params?.minPrice !== undefined || params?.maxPrice !== undefined) {
+              list = list.filter((p) =>
+                p.variants.some((v) => {
+                  const eff = v.offerPrice ?? v.sellingPrice;
+                  if (params.minPrice !== undefined && eff < Number(params.minPrice)) return false;
+                  if (params.maxPrice !== undefined && eff > Number(params.maxPrice)) return false;
+                  return true;
+                }),
+              );
+            }
+            if (params?.sort === 'price_asc') {
+              list.sort(
+                (a, b) =>
+                  Math.min(...a.variants.map((v) => v.offerPrice ?? v.sellingPrice)) -
+                  Math.min(...b.variants.map((v) => v.offerPrice ?? v.sellingPrice)),
+              );
+            } else if (params?.sort === 'price_desc') {
+              list.sort(
+                (a, b) =>
+                  Math.min(...b.variants.map((v) => v.offerPrice ?? v.sellingPrice)) -
+                  Math.min(...a.variants.map((v) => v.offerPrice ?? v.sellingPrice)),
+              );
+            }
             return { products: list };
           };
         }

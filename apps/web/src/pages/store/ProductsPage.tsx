@@ -50,7 +50,7 @@ export function ProductsPage() {
 
   useEffect(() => {
     fetchProducts();
-  }, [category, grade, inStock, sort]);
+  }, [category, grade, inStock, sort, minPrice, maxPrice]);
 
   function resetFilters() {
     setQ('');
@@ -144,17 +144,14 @@ export function ProductsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">গ্রেড (Quality)</label>
-            <select
-              value={grade}
-              onChange={(e) => setGrade(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-            >
-              <option value="">সব গ্রেড</option>
-              <option value="Premium">Premium</option>
-              <option value="Luxury">Luxury</option>
-              <option value="Standard">Standard</option>
-            </select>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">সর্বনিম্ন মূল্য (৳)</label>
+            <input
+              type="number"
+              value={minPrice}
+              onChange={(e) => setMinPrice(e.target.value)}
+              placeholder="যেমন: 500"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+            />
           </div>
 
           <div>
@@ -163,7 +160,7 @@ export function ProductsPage() {
               type="number"
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
-              placeholder="যেমন: 15000"
+              placeholder="যেমন: 1500"
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
@@ -188,15 +185,51 @@ export function ProductsPage() {
           </div>
         </div>
 
-        <label className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={inStock}
-            onChange={(e) => setInStock(e.target.checked)}
-            className="rounded border-slate-300 text-teal-700"
-          />
-          শুধুমাত্র স্টকে থাকা পণ্য দেখান (In Stock Only)
-        </label>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="font-semibold text-slate-600">দাম অনুযায়ী দ্রুত ফিল্টার:</span>
+            {[
+              { label: '৫০০–৭০০৳', min: '500', max: '700' },
+              { label: '৭০১–১,০০০৳', min: '701', max: '1000' },
+              { label: '১,০০১–২,০০০৳', min: '1001', max: '2000' },
+              { label: '২,০০০৳+', min: '2001', max: '' },
+            ].map((tier) => {
+              const active = minPrice === tier.min && maxPrice === tier.max;
+              return (
+                <button
+                  key={tier.label}
+                  type="button"
+                  onClick={() => {
+                    if (active) {
+                      setMinPrice('');
+                      setMaxPrice('');
+                    } else {
+                      setMinPrice(tier.min);
+                      setMaxPrice(tier.max);
+                    }
+                  }}
+                  className={`rounded-full px-3 py-1 font-semibold border transition ${
+                    active
+                      ? 'bg-teal-700 text-white border-teal-700'
+                      : 'bg-slate-50 text-slate-700 border-slate-300 hover:border-teal-500'
+                  }`}
+                >
+                  {tier.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={inStock}
+              onChange={(e) => setInStock(e.target.checked)}
+              className="rounded border-slate-300 text-teal-700"
+            />
+            শুধুমাত্র স্টকে থাকা পণ্য দেখান (In Stock Only)
+          </label>
+        </div>
       </div>
 
       {loading && <LoadingState />}

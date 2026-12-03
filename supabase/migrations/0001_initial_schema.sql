@@ -34,8 +34,8 @@ CREATE TABLE IF NOT EXISTS public.shop_settings (
   address_en TEXT NOT NULL DEFAULT 'Haque Plaza, SSK Road, Feni',
   phone TEXT NOT NULL DEFAULT '01617500196',
   whatsapp_number TEXT NOT NULL DEFAULT '01617500196',
-  payment_number TEXT NOT NULL DEFAULT '01617500196',
-  payment_account_type TEXT NOT NULL DEFAULT 'Personal',
+  payment_number TEXT NOT NULL DEFAULT '01918244690',
+  payment_account_type TEXT NOT NULL DEFAULT 'Merchant',
   enabled_payment_methods JSONB NOT NULL DEFAULT '["cod","bkash","nagad"]'::jsonb,
   delivery_areas JSONB NOT NULL DEFAULT '[]'::jsonb,
   max_salesperson_discount_percent NUMERIC(5,2) NOT NULL DEFAULT 15,
@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS public.shop_settings (
 -- 3. Products & SKU Variants
 CREATE TABLE IF NOT EXISTS public.products (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  category_id TEXT NOT NULL CHECK (category_id IN ('mattress', 'foam', 'pillow', 'mattress_cover', 'foam_cover', 'pillow_cover', 'curtain')),
+  category_id TEXT NOT NULL CHECK (category_id IN ('mattress', 'foam', 'pillow', 'mattress_cover', 'foam_cover', 'pillow_cover', 'curtain', 'sofa_cover', 'sofa_mat')),
   slug TEXT NOT NULL UNIQUE,
   name_bn TEXT NOT NULL,
   name_en TEXT NOT NULL,

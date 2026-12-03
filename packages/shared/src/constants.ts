@@ -14,17 +14,20 @@ export const BUSINESS_INFO = {
   currency: 'BDT',
   currencySymbol: '৳',
   timezone: 'Asia/Dhaka',
-  demoPaymentNumber: '01617500196',
+  demoPaymentNumber: '01918244690',
+  paymentAccountType: 'Merchant',
 } as const;
 
 export const CATEGORIES = [
+  { id: 'curtain', slug: 'curtain', nameEn: 'Curtain', nameBn: 'পর্দা', label: 'পর্দা (Curtain)' },
+  { id: 'sofa_cover', slug: 'sofa-cover', nameEn: 'Sofa Cover', nameBn: 'সোফার কাভার', label: 'সোফার কাভার (Sofa Cover)' },
+  { id: 'sofa_mat', slug: 'sofa-mat', nameEn: 'Sofa Mat', nameBn: 'সোফার ম্যাট', label: 'সোফার ম্যাট (Sofa Mat)' },
   { id: 'mattress', slug: 'mattress', nameEn: 'Mattress', nameBn: 'ম্যাট্রেস', label: 'ম্যাট্রেস (Mattress)' },
   { id: 'foam', slug: 'foam', nameEn: 'Foam', nameBn: 'ফোম', label: 'ফোম (Foam)' },
   { id: 'pillow', slug: 'pillow', nameEn: 'Pillow', nameBn: 'বালিশ', label: 'বালিশ (Pillow)' },
+  { id: 'pillow_cover', slug: 'pillow-cover', nameEn: 'Pillow Cover', nameBn: 'বালিশের কাভার', label: 'বালিশের কাভার (Pillow Cover)' },
   { id: 'mattress_cover', slug: 'mattress-cover', nameEn: 'Mattress Cover', nameBn: 'ম্যাট্রেসের কাভার', label: 'ম্যাট্রেসের কাভার (Mattress Cover)' },
   { id: 'foam_cover', slug: 'foam-cover', nameEn: 'Foam Cover', nameBn: 'ফোমের কাভার', label: 'ফোমের কাভার (Foam Cover)' },
-  { id: 'pillow_cover', slug: 'pillow-cover', nameEn: 'Pillow Cover', nameBn: 'বালিশের কাভার', label: 'বালিশের কাভার (Pillow Cover)' },
-  { id: 'curtain', slug: 'curtain', nameEn: 'Curtain', nameBn: 'পর্দা', label: 'পর্দা (Curtain)' },
 ] as const;
 
 export type CategoryId = (typeof CATEGORIES)[number]['id'];

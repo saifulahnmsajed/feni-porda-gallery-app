@@ -47,7 +47,7 @@ export function runMigrations(): void {
 
     CREATE TABLE IF NOT EXISTS products (
       id TEXT PRIMARY KEY,
-      category_id TEXT NOT NULL CHECK (category_id IN ('mattress', 'foam', 'pillow', 'mattress_cover', 'foam_cover', 'pillow_cover', 'curtain')),
+      category_id TEXT NOT NULL CHECK (category_id IN ('mattress', 'foam', 'pillow', 'mattress_cover', 'foam_cover', 'pillow_cover', 'curtain', 'sofa_cover', 'sofa_mat')),
       slug TEXT NOT NULL UNIQUE,
       name_bn TEXT NOT NULL,
       name_en TEXT NOT NULL,

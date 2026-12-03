@@ -24,14 +24,16 @@ import { useSettings } from '../context/SettingsContext';
 import { resolveImageUrl } from '../lib/api';
 
 const CATEGORY_NAV = [
-  { to: '/', label: 'হোম (Home)' },
+  { to: '/', label: 'হোম' },
   { to: '/products?category=curtain', label: 'পর্দা (Curtain)' },
-  { to: '/products?category=mattress', label: 'ম্যাট্রেস (Mattress)' },
-  { to: '/products?category=foam', label: 'ফোম (Foam)' },
-  { to: '/products?category=pillow', label: 'বালিশ (Pillow)' },
-  { to: '/products?category=mattress_cover', label: 'কাভার (Covers)' },
-  { to: '/products', label: 'সব পণ্য (All)' },
-  { to: '/track', label: 'অর্ডার ট্র্যাক (Track Order)' },
+  { to: '/products?category=sofa_cover', label: 'সোফার কাভার' },
+  { to: '/products?category=sofa_mat', label: 'সোফার ম্যাট' },
+  { to: '/products?category=mattress', label: 'ম্যাট্রেস' },
+  { to: '/products?category=foam', label: 'ফোম' },
+  { to: '/products?category=pillow', label: 'বালিশ' },
+  { to: '/products?category=pillow_cover', label: 'বালিশের কাভার' },
+  { to: '/products', label: 'সব পণ্য' },
+  { to: '/track', label: 'অর্ডার ট্র্যাক' },
 ];
 
 export function StoreLayout({ children }: { children: React.ReactNode }) {
@@ -140,12 +142,12 @@ export function StoreLayout({ children }: { children: React.ReactNode }) {
 
         {/* Lower Deep-Teal Category Navigation Bar (Desktop) */}
         <nav aria-label="প্রধান মেনু" className="hidden md:block bg-teal-800 text-white">
-          <div className="mx-auto max-w-7xl px-4 flex items-center gap-1 overflow-x-auto">
+          <div className="mx-auto max-w-7xl px-4 flex flex-wrap items-center gap-0.5">
             {CATEGORY_NAV.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className="whitespace-nowrap px-3.5 py-2.5 text-xs font-semibold hover:bg-teal-700 transition"
+                className="whitespace-nowrap px-3 py-2.5 text-xs font-semibold hover:bg-teal-700 transition"
               >
                 {item.label}
               </Link>
@@ -287,7 +289,7 @@ export function StoreLayout({ children }: { children: React.ReactNode }) {
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-3">
-              পেমেন্ট নম্বর: <span className="font-mono font-bold text-white">{BUSINESS_INFO.phone}</span>
+              bKash Merchant: <span className="font-mono font-bold text-white">{BUSINESS_INFO.demoPaymentNumber}</span>
             </p>
           </div>
         </div>

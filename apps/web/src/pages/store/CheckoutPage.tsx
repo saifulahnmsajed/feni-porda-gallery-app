@@ -308,7 +308,16 @@ export function CheckoutPage() {
             {(paymentMethod === 'bkash' || paymentMethod === 'nagad') && (
               <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-4 space-y-3">
                 <div className="text-sm text-teal-950">
-                  নিচের নম্বরে <strong className="text-base">{formatBDT(grandTotal)}</strong> Send Money করুন ({settings.paymentAccountType}):
+                  {paymentMethod === 'bkash' ? (
+                    <>
+                      আপনার bKash অ্যাপ থেকে <strong>Make Payment (পেমেন্ট করুন)</strong> অপশনে গিয়ে নিচের মার্চেন্ট নম্বরে{' '}
+                      <strong className="text-base">{formatBDT(grandTotal)}</strong> পেমেন্ট করুন ({settings.paymentAccountType}):
+                    </>
+                  ) : (
+                    <>
+                      নিচের নম্বরে <strong className="text-base">{formatBDT(grandTotal)}</strong> Nagad Send Money করুন:
+                    </>
+                  )}
                   <div className="mt-1 font-mono text-lg font-bold text-teal-800">{settings.paymentNumber}</div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

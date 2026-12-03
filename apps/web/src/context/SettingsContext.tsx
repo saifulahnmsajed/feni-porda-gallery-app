@@ -16,7 +16,7 @@ const FALLBACK_SETTINGS: ShopSettings = {
   phone: BUSINESS_INFO.phone,
   whatsappNumber: BUSINESS_INFO.phone,
   paymentNumber: BUSINESS_INFO.demoPaymentNumber,
-  paymentAccountType: 'Personal',
+  paymentAccountType: 'Merchant',
   enabledPaymentMethods: ['cod', 'bkash', 'nagad'],
   deliveryAreas: [...DEFAULT_DELIVERY_AREAS],
   maxSalespersonDiscountPercent: 15,
