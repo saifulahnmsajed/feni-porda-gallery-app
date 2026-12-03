@@ -156,6 +156,20 @@ export function seedDemoData(force = false): { seeded: boolean } {
         ],
       },
       {
+        id: 'prod-soft-pe-mattress-57',
+        categoryId: 'mattress',
+        slug: 'soft-pe-foam-mattress-5-7',
+        nameBn: 'সফট পিই ফোম ম্যাট্রেস ৫×৭ ফিট (লাইটওয়েট ও অ্যান্টি-অ্যালার্জিক)',
+        nameEn: 'Soft PE Foam Mattress 5×7 ft — Lightweight, Comfortable, Anti-Allergic & Dust Resistant',
+        descriptionBn: 'হালকা, নরম ও আরামদায়ক পিই (PE) ফোম ম্যাট্রেস। অ্যান্টি-অ্যালার্জিক ও ধুলাবালি প্রতিরোধী কুইল্টেড ডিজাইন — ৫×৭ ফিট সেমি-ডাবল বেডের জন্য উপযোগী।',
+        descriptionEn: 'Lightweight, comfortable PE Foam Mattress with anti-allergic and dust-resistant quilted finish (5×7 feet).',
+        images: ['/images/products/soft-pe-foam-mattress-5-7.jpg'],
+        featured: 1,
+        variants: [
+          { id: 'var-soft-pe-57', sku: 'FPG-MAT-PE-57', size: '5×7 feet (৫×৭ ফিট)', qualityGrade: 'Standard', materialOrColor: 'Maroon & Royal Blue Corner', purchaseCost: 3750, sellingPrice: 4875, offerPrice: null, stockQty: 14, lowStockThreshold: 3 },
+        ],
+      },
+      {
         id: 'prod-rebonded-foam',
         categoryId: 'foam',
         slug: 'super-hard-rebonded-foam',
