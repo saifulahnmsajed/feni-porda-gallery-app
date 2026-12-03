@@ -31,7 +31,6 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     featured: true,
     variants: [
       { id: 'var-ortho-67-prem', productId: 'prod-ortho-mattress', sku: 'FPG-MAT-67-PRM', size: '6x7 ft (৬/৭ ফিট)', qualityGrade: 'Premium', materialOrColor: 'Jacquard Cream', sellingPrice: 13500, offerPrice: 12500, stockQty: 12, lowStockThreshold: 3, isActive: true, createdAt: NOW, updatedAt: NOW },
-      { id: 'var-ortho-57-prem', productId: 'prod-ortho-mattress', sku: 'FPG-MAT-57-PRM', size: '5x7 ft (৫/৭ ফিট)', qualityGrade: 'Premium', materialOrColor: 'Jacquard Cream', sellingPrice: 11800, offerPrice: 10900, stockQty: 8, lowStockThreshold: 3, isActive: true, createdAt: NOW, updatedAt: NOW },
     ],
     createdAt: NOW,
     updatedAt: NOW,
@@ -100,7 +99,6 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     featured: true,
     variants: [
       { id: 'var-rfm-67-std', productId: 'prod-rebonded-foam', sku: 'FPG-FM-67-RBD', size: '6x7 ft × 4"', qualityGrade: 'Standard', materialOrColor: 'Mixed Rebonded', sellingPrice: 7200, offerPrice: 6800, stockQty: 14, lowStockThreshold: 4, isActive: true, createdAt: NOW, updatedAt: NOW },
-      { id: 'var-rfm-57-std', productId: 'prod-rebonded-foam', sku: 'FPG-FM-57-RBD', size: '5x7 ft × 4"', qualityGrade: 'Standard', materialOrColor: 'Mixed Rebonded', sellingPrice: 6200, offerPrice: null, stockQty: 9, lowStockThreshold: 3, isActive: true, createdAt: NOW, updatedAt: NOW },
     ],
     createdAt: NOW,
     updatedAt: NOW,
@@ -135,8 +133,6 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     featured: true,
     variants: [
       { id: 'var-swan-set-10', productId: 'prod-swan-super-foam', sku: 'FPG-SWAN-SUP-SET', size: '1 Set (5 Back + 5 Seat)', qualityGrade: 'Top Grade', materialOrColor: 'Charcoal Black High-Density', sellingPrice: 8633, offerPrice: null, stockQty: 12, lowStockThreshold: 3, isActive: true, createdAt: NOW, updatedAt: NOW },
-      { id: 'var-swan-67-4', productId: 'prod-swan-super-foam', sku: 'FPG-SWAN-SUP-67', size: '6x7 ft × 4"', qualityGrade: 'Top Grade', materialOrColor: 'Charcoal Black High-Density', sellingPrice: 7800, offerPrice: 7400, stockQty: 8, lowStockThreshold: 2, isActive: true, createdAt: NOW, updatedAt: NOW },
-      { id: 'var-swan-57-4', productId: 'prod-swan-super-foam', sku: 'FPG-SWAN-SUP-57', size: '5x7 ft × 4"', qualityGrade: 'Top Grade', materialOrColor: 'Charcoal Black High-Density', sellingPrice: 6800, offerPrice: null, stockQty: 10, lowStockThreshold: 2, isActive: true, createdAt: NOW, updatedAt: NOW },
     ],
     createdAt: NOW,
     updatedAt: NOW,
@@ -154,7 +150,6 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     featured: true,
     variants: [
       { id: 'var-swan-cmf-set', productId: 'prod-swan-comfort-foam', sku: 'FPG-SWAN-CMF-SET', size: '1 Set (5 Back + 5 Seat)', qualityGrade: 'Medium Grade', materialOrColor: 'Rose Pink Medium-Density', sellingPrice: 6979, offerPrice: null, stockQty: 14, lowStockThreshold: 3, isActive: true, createdAt: NOW, updatedAt: NOW },
-      { id: 'var-swan-cmf-67', productId: 'prod-swan-comfort-foam', sku: 'FPG-SWAN-CMF-67', size: '6x7 ft × 4"', qualityGrade: 'Medium Grade', materialOrColor: 'Rose Pink Medium-Density', sellingPrice: 6400, offerPrice: null, stockQty: 9, lowStockThreshold: 2, isActive: true, createdAt: NOW, updatedAt: NOW },
     ],
     createdAt: NOW,
     updatedAt: NOW,
@@ -172,7 +167,6 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     featured: true,
     variants: [
       { id: 'var-swan-std-set', productId: 'prod-swan-standard-foam', sku: 'FPG-SWAN-STD-SET', size: '1 Set (5 Back + 5 Seat)', qualityGrade: 'Standard Grade', materialOrColor: 'Emerald Green Standard', sellingPrice: 6003, offerPrice: null, stockQty: 16, lowStockThreshold: 4, isActive: true, createdAt: NOW, updatedAt: NOW },
-      { id: 'var-swan-std-67', productId: 'prod-swan-standard-foam', sku: 'FPG-SWAN-STD-67', size: '6x7 ft × 4"', qualityGrade: 'Standard Grade', materialOrColor: 'Emerald Green Standard', sellingPrice: 5500, offerPrice: null, stockQty: 10, lowStockThreshold: 3, isActive: true, createdAt: NOW, updatedAt: NOW },
     ],
     createdAt: NOW,
     updatedAt: NOW,
@@ -190,7 +184,6 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
     featured: true,
     variants: [
       { id: 'var-swan-exc-set', productId: 'prod-swan-exclusive-foam', sku: 'FPG-SWAN-EXC-SET', size: '1 Set (5 Back + 5 Seat)', qualityGrade: 'Exclusive Grade', materialOrColor: 'Burgundy Wine High-Density', sellingPrice: 13922, offerPrice: null, stockQty: 8, lowStockThreshold: 2, isActive: true, createdAt: NOW, updatedAt: NOW },
-      { id: 'var-swan-exc-67', productId: 'prod-swan-exclusive-foam', sku: 'FPG-SWAN-EXC-67', size: '6x7 ft × 5"', qualityGrade: 'Exclusive Grade', materialOrColor: 'Burgundy Wine High-Density', sellingPrice: 12800, offerPrice: null, stockQty: 6, lowStockThreshold: 2, isActive: true, createdAt: NOW, updatedAt: NOW },
     ],
     createdAt: NOW,
     updatedAt: NOW,
@@ -532,21 +525,6 @@ export const STATIC_DEMO_PRODUCTS: Product[] = [
           offerPrice: t.offer,
           stockQty: 15,
           lowStockThreshold: 4,
-          isActive: true,
-          createdAt: NOW,
-          updatedAt: NOW,
-        },
-        {
-          id: `var-fb-cur-${num}-6k`,
-          productId: `prod-fb-curtain-${num}`,
-          sku: `FPG-CUR-${num}-6K`,
-          size: '6x7 ft (৬ কুচি)',
-          qualityGrade: t.grade,
-          materialOrColor: `Design #${num}`,
-          sellingPrice: t.sell + 250,
-          offerPrice: t.offer ? t.offer + 200 : null,
-          stockQty: 10,
-          lowStockThreshold: 3,
           isActive: true,
           createdAt: NOW,
           updatedAt: NOW,

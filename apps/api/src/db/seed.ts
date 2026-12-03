@@ -123,8 +123,7 @@ export function seedDemoData(force = false): { seeded: boolean } {
         images: ['/images/products/orthopedic-mattress.svg'],
         featured: 1,
         variants: [
-          { id: 'var-ortho-67-prem', sku: 'FPG-MAT-67-PRM', size: '6x7 ft (৬/৭ ফিট)', qualityGrade: 'Premium', materialOrColor: 'Jacquard Cream', purchaseCost: 9500, sellingPrice: 13500, offerPrice: 12500, stockQty: 12, lowStockThreshold: 3 },
-          { id: 'var-ortho-57-prem', sku: 'FPG-MAT-57-PRM', size: '5x7 ft (৫/৭ ফিট)', qualityGrade: 'Premium', materialOrColor: 'Jacquard Cream', purchaseCost: 8200, sellingPrice: 11800, offerPrice: 10900, stockQty: 8, lowStockThreshold: 3 },
+          { id: 'var-ortho-67-prem', sku: 'FPG-MAT-67-PRM', size: '6x7 ft (৬/৭ ফিট)', qualityGrade: 'Premium', materialOrColor: 'Jacquard Cream', purchaseCost: 9500, sellingPrice: 13500, offerPrice: 12500 as number | null, stockQty: 12, lowStockThreshold: 3 },
         ],
       },
       {
@@ -181,7 +180,6 @@ export function seedDemoData(force = false): { seeded: boolean } {
         featured: 1,
         variants: [
           { id: 'var-rfm-67-std', sku: 'FPG-FM-67-RBD', size: '6x7 ft × 4"', qualityGrade: 'Standard', materialOrColor: 'Mixed Rebonded', purchaseCost: 5200, sellingPrice: 7200, offerPrice: 6800, stockQty: 14, lowStockThreshold: 4 },
-          { id: 'var-rfm-57-std', sku: 'FPG-FM-57-RBD', size: '5x7 ft × 4"', qualityGrade: 'Standard', materialOrColor: 'Mixed Rebonded', purchaseCost: 4400, sellingPrice: 6200, offerPrice: null, stockQty: 9, lowStockThreshold: 3 },
         ],
       },
       {
@@ -210,8 +208,6 @@ export function seedDemoData(force = false): { seeded: boolean } {
         featured: 1,
         variants: [
           { id: 'var-swan-set-10', sku: 'FPG-SWAN-SUP-SET', size: '1 Set (5 Back + 5 Seat)', qualityGrade: 'Top Grade', materialOrColor: 'Charcoal Black High-Density', purchaseCost: 6900, sellingPrice: 8633, offerPrice: null, stockQty: 12, lowStockThreshold: 3 },
-          { id: 'var-swan-67-4', sku: 'FPG-SWAN-SUP-67', size: '6x7 ft × 4"', qualityGrade: 'Top Grade', materialOrColor: 'Charcoal Black High-Density', purchaseCost: 6100, sellingPrice: 7800, offerPrice: 7400, stockQty: 8, lowStockThreshold: 2 },
-          { id: 'var-swan-57-4', sku: 'FPG-SWAN-SUP-57', size: '5x7 ft × 4"', qualityGrade: 'Top Grade', materialOrColor: 'Charcoal Black High-Density', purchaseCost: 5300, sellingPrice: 6800, offerPrice: null, stockQty: 10, lowStockThreshold: 2 },
         ],
       },
       {
@@ -226,7 +222,6 @@ export function seedDemoData(force = false): { seeded: boolean } {
         featured: 1,
         variants: [
           { id: 'var-swan-cmf-set', sku: 'FPG-SWAN-CMF-SET', size: '1 Set (5 Back + 5 Seat)', qualityGrade: 'Medium Grade', materialOrColor: 'Rose Pink Medium-Density', purchaseCost: 5600, sellingPrice: 6979, offerPrice: null, stockQty: 14, lowStockThreshold: 3 },
-          { id: 'var-swan-cmf-67', sku: 'FPG-SWAN-CMF-67', size: '6x7 ft × 4"', qualityGrade: 'Medium Grade', materialOrColor: 'Rose Pink Medium-Density', purchaseCost: 5000, sellingPrice: 6400, offerPrice: null, stockQty: 9, lowStockThreshold: 2 },
         ],
       },
       {
@@ -241,7 +236,6 @@ export function seedDemoData(force = false): { seeded: boolean } {
         featured: 1,
         variants: [
           { id: 'var-swan-std-set', sku: 'FPG-SWAN-STD-SET', size: '1 Set (5 Back + 5 Seat)', qualityGrade: 'Standard Grade', materialOrColor: 'Emerald Green Standard', purchaseCost: 4800, sellingPrice: 6003, offerPrice: null, stockQty: 16, lowStockThreshold: 4 },
-          { id: 'var-swan-std-67', sku: 'FPG-SWAN-STD-67', size: '6x7 ft × 4"', qualityGrade: 'Standard Grade', materialOrColor: 'Emerald Green Standard', purchaseCost: 4300, sellingPrice: 5500, offerPrice: null, stockQty: 10, lowStockThreshold: 3 },
         ],
       },
       {
@@ -256,7 +250,6 @@ export function seedDemoData(force = false): { seeded: boolean } {
         featured: 1,
         variants: [
           { id: 'var-swan-exc-set', sku: 'FPG-SWAN-EXC-SET', size: '1 Set (5 Back + 5 Seat)', qualityGrade: 'Exclusive Grade', materialOrColor: 'Burgundy Wine High-Density', purchaseCost: 11200, sellingPrice: 13922, offerPrice: null, stockQty: 8, lowStockThreshold: 2 },
-          { id: 'var-swan-exc-67', sku: 'FPG-SWAN-EXC-67', size: '6x7 ft × 5"', qualityGrade: 'Exclusive Grade', materialOrColor: 'Burgundy Wine High-Density', purchaseCost: 10200, sellingPrice: 12800, offerPrice: null, stockQty: 6, lowStockThreshold: 2 },
         ],
       },
       {
@@ -271,7 +264,6 @@ export function seedDemoData(force = false): { seeded: boolean } {
         featured: 1,
         variants: [
           { id: 'var-pil-std-prm', sku: 'FPG-PIL-STD-PRM', size: '18x28 inch (স্ট্যান্ডার্ড)', qualityGrade: 'Premium', materialOrColor: 'Pure White Cotton', purchaseCost: 420, sellingPrice: 750, offerPrice: 650, stockQty: 35, lowStockThreshold: 8 },
-          { id: 'var-pil-king-lux', sku: 'FPG-PIL-KNG-LUX', size: '20x30 inch (কিং)', qualityGrade: 'Luxury', materialOrColor: 'Stripe Satin', purchaseCost: 580, sellingPrice: 980, offerPrice: null, stockQty: 18, lowStockThreshold: 5 },
         ],
       },
       {
@@ -328,7 +320,6 @@ export function seedDemoData(force = false): { seeded: boolean } {
         featured: 0,
         variants: [
           { id: 'var-mcov-67-prm', sku: 'FPG-MCOV-67-PRM', size: '6x7 ft × 6"', qualityGrade: 'Premium', materialOrColor: 'Emerald Teal', purchaseCost: 950, sellingPrice: 1450, offerPrice: 1290, stockQty: 16, lowStockThreshold: 4 },
-          { id: 'var-mcov-57-std', sku: 'FPG-MCOV-57-STD', size: '5x7 ft × 6"', qualityGrade: 'Standard', materialOrColor: 'Navy Blue', purchaseCost: 820, sellingPrice: 1250, offerPrice: null, stockQty: 11, lowStockThreshold: 4 },
         ],
       },
       {
@@ -371,7 +362,6 @@ export function seedDemoData(force = false): { seeded: boolean } {
         featured: 1,
         variants: [
           { id: 'var-scov-5s-prm', sku: 'FPG-SCOV-5S-PRM', size: '৫ সিট (৩+১+১ সেট)', qualityGrade: 'Premium', materialOrColor: 'Emerald Teal', purchaseCost: 2200, sellingPrice: 3200, offerPrice: 2850, stockQty: 14, lowStockThreshold: 3 },
-          { id: 'var-scov-3s-std', sku: 'FPG-SCOV-3S-STD', size: '৩ সিট (Single Piece)', qualityGrade: 'Standard', materialOrColor: 'Royal Maroon', purchaseCost: 1100, sellingPrice: 1650, offerPrice: 1450, stockQty: 18, lowStockThreshold: 4 },
         ],
       },
       {
@@ -456,7 +446,6 @@ export function seedDemoData(force = false): { seeded: boolean } {
         featured: 1,
         variants: [
           { id: 'var-smat-5s-lux', sku: 'FPG-SMAT-5S-LUX', size: '৫ সিট সেট (৩+১+১)', qualityGrade: 'Luxury', materialOrColor: 'Teal & Gold Border', purchaseCost: 1600, sellingPrice: 2400, offerPrice: 2100, stockQty: 16, lowStockThreshold: 4 },
-          { id: 'var-smat-3s-prm', sku: 'FPG-SMAT-3S-PRM', size: '৩ সিট (৭০×২৮ ইঞ্চি)', qualityGrade: 'Premium', materialOrColor: 'Ivory Cream', purchaseCost: 850, sellingPrice: 1250, offerPrice: 1090, stockQty: 20, lowStockThreshold: 4 },
         ],
       },
       {
@@ -485,7 +474,6 @@ export function seedDemoData(force = false): { seeded: boolean } {
         featured: 1,
         variants: [
           { id: 'var-cur-57-lux', sku: 'FPG-CUR-57-TEAL', size: '5x7 ft (প্রতি পিস)', qualityGrade: 'Luxury', materialOrColor: 'Special Emerald Design', purchaseCost: 850, sellingPrice: 1350, offerPrice: 1190, stockQty: 22, lowStockThreshold: 5 },
-          { id: 'var-cur-57-gold', sku: 'FPG-CUR-57-GOLD', size: '5x7 ft (প্রতি পিস)', qualityGrade: 'Luxury', materialOrColor: 'Royal Champagne', purchaseCost: 850, sellingPrice: 1350, offerPrice: null, stockQty: 2, lowStockThreshold: 4 },
         ],
       },
       {
@@ -552,18 +540,6 @@ export function seedDemoData(force = false): { seeded: boolean } {
               offerPrice: t.offer,
               stockQty: 15,
               lowStockThreshold: 4,
-            },
-            {
-              id: `var-fb-cur-${num}-6k`,
-              sku: `FPG-CUR-${num}-6K`,
-              size: '6x7 ft (৬ কুচি)',
-              qualityGrade: t.grade,
-              materialOrColor: `Design #${num}`,
-              purchaseCost: t.cost + 150,
-              sellingPrice: t.sell + 250,
-              offerPrice: t.offer ? t.offer + 200 : null,
-              stockQty: 10,
-              lowStockThreshold: 3,
             },
           ],
         });
@@ -666,7 +642,7 @@ export function seedDemoData(force = false): { seeded: boolean } {
     db.prepare(`
       INSERT INTO stock_movements (id, variant_id, sku, product_name_bn, variant_label, movement_type, qty_change, qty_before, qty_after, unit_cost, reason, reference_type, reference_id, staff_id, staff_name, created_at)
       VALUES (?, ?, ?, ?, ?, 'adjustment', -1, 3, 2, 850, 'শোরুম ডিসপ্লে স্যাম্পল হিসেবে আলাদা করা হয়েছে', 'manual_adjustment', 'ADJ-001', ?, ?, ?)
-    `).run('sm-demo-2', 'var-cur-57-gold', 'FPG-CUR-57-GOLD', 'তুর্কি ব্ল্যাকআউট ভেলভেট পর্দা', '5x7 ft (প্রতি পিস) / Luxury', invId, 'জাহিদ হাসান (স্টক ম্যানেজার)', now);
+    `).run('sm-demo-2', 'var-cur-57-lux', 'FPG-CUR-57-TEAL', 'তুর্কি ব্ল্যাকআউট ভেলভেট পর্দা', '5x7 ft (প্রতি পিস) / Luxury', invId, 'জাহিদ হাসান (স্টক ম্যানেজার)', now);
 
     // 6. Demo Online Orders: 1 Pending (bKash TRX98451234) + 1 Accepted (COD)
     const ord1Id = 'ord-demo-pending';
