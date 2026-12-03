@@ -1,5 +1,7 @@
 import {
   getDhakaDateString,
+  type DashboardSummary,
+  type MoneyAccount,
   type MoneyAccountType,
   type OnlineOrder,
   type PosSale,
@@ -208,6 +210,45 @@ const accountBalances: Record<MoneyAccountType, number> = {
   bank: 112000,
 };
 
+function buildDemoAccounts(): MoneyAccount[] {
+  return [
+    { accountType: 'cash', labelBn: 'নগদ ক্যাশ (Cash)', labelEn: 'Cash', balance: accountBalances.cash, updatedAt: NOW },
+    { accountType: 'bkash', labelBn: 'বিকাশ (bKash)', labelEn: 'bKash', balance: accountBalances.bkash, updatedAt: NOW },
+    { accountType: 'nagad', labelBn: 'নগদ (Nagad)', labelEn: 'Nagad', balance: accountBalances.nagad, updatedAt: NOW },
+    { accountType: 'bank', labelBn: 'ব্যাংক (Bank)', labelEn: 'Bank', balance: accountBalances.bank, updatedAt: NOW },
+  ];
+}
+
+function buildDemoSummary(fromDate = '2020-01-01', toDate = TODAY): DashboardSummary {
+  const allVariants = demoProducts.flatMap((p) => p.variants);
+  const lowStockCount = allVariants.filter((v) => v.stockQty > 0 && v.stockQty <= v.lowStockThreshold).length;
+  const outOfStockCount = allVariants.filter((v) => v.stockQty === 0).length;
+  const inventoryValueAtCost = allVariants.reduce((s, v) => s + (v.purchaseCost ?? 0) * v.stockQty, 0);
+  const posSalesTotal = demoPosSales.reduce((s, x) => s + x.totalAmount, 0);
+  const onlineSales = demoOrders.reduce((s, x) => s + x.totalAmount, 0);
+  const totalSales = posSalesTotal + onlineSales;
+  return {
+    fromDate,
+    toDate,
+    totalSales,
+    onlineSales,
+    posSalesTotal,
+    cashCollected: demoPosSales.reduce((s, x) => s + x.paidAmount, 0),
+    grossProfit: Math.round(totalSales * 0.24),
+    customerReceivables: 0,
+    supplierPayables: 7500,
+    inventoryValueAtCost,
+    onlineOrdersCount: demoOrders.length,
+    pendingOrdersCount: demoOrders.filter((o) => o.status === 'pending').length,
+    posSalesCount: demoPosSales.length,
+    lowStockCount,
+    outOfStockCount,
+    expensesTotal: 450,
+    purchasesTotal: demoPurchases.reduce((s, p) => s + p.totalAmount, 0),
+    accountBalances: buildDemoAccounts(),
+  };
+}
+
 function currentDemoUser(token: string | null): UserProfile {
   if (token?.startsWith('demo-token-')) {
     const pin = token.replace('demo-token-', '');
@@ -325,35 +366,8 @@ export function getStaticDemoHandler(prop: string | symbol, getToken: () => stri
       return async () => ({ imported: 0, errors: [] });
 
     case 'getDashboardSummary':
-      return async () => {
-        const lowStockVariants = demoProducts
-          .flatMap((p) =>
-            p.variants
-              .filter((v) => v.stockQty <= v.lowStockThreshold)
-              .map((v) => ({
-                id: v.id,
-                productNameBn: p.nameBn,
-                sku: v.sku,
-                size: v.size,
-                stockQty: v.stockQty,
-                lowStockThreshold: v.lowStockThreshold,
-              })),
-          )
-          .slice(0, 12);
-        return {
-          todaySales: demoPosSales.reduce((s, x) => s + x.totalAmount, 0),
-          todayOrdersCount: demoOrders.length,
-          pendingOrdersCount: demoOrders.filter((o) => o.status === 'pending').length,
-          todayExpenses: 450,
-          cashBalance: accountBalances.cash,
-          bkashBalance: accountBalances.bkash,
-          nagadBalance: accountBalances.nagad,
-          bankBalance: accountBalances.bank,
-          totalReceivable: 0,
-          totalPayable: 7500,
-          lowStockVariants,
-        };
-      };
+      return async (fromDate?: string, toDate?: string): Promise<DashboardSummary> =>
+        buildDemoSummary(fromDate || '2020-01-01', toDate || TODAY);
 
     case 'getAdminOrders':
       return async () => ({ orders: demoOrders });
@@ -552,24 +566,34 @@ export function getStaticDemoHandler(prop: string | symbol, getToken: () => stri
 
     case 'getMoneyOverview':
       return async () => ({
-        balances: accountBalances,
+        accounts: buildDemoAccounts(),
         transactions: [],
-        dailyClosings: [],
+        dailyCashSessions: [],
       });
     case 'recordMoneyTransaction':
     case 'submitDailyCash':
       return async () => ({ ok: true });
 
     case 'getReports':
-      return async () => ({
-        summary: {
-          grossSales: 14800,
-          cogs: 11250,
-          grossProfit: 3550,
-          expenses: 450,
-          netProfit: 3100,
-        },
-        topProducts: [],
+      return async (fromDate?: string, toDate?: string) => ({
+        summary: buildDemoSummary(fromDate || '2020-01-01', toDate || TODAY),
+        collectionsByMethod: [
+          { method: 'cash', amount: demoPosSales.reduce((s, x) => s + x.paidAmount, 0) },
+          { method: 'bkash', amount: 0 },
+        ],
+        topProducts: [
+          {
+            sku: 'FPG-INDO-MAT-01',
+            productNameBn: 'ইন্দো সোফার ম্যাট — ব্রাউন ফ্লোরাল (১৩ পিস সেট)',
+            variantLabel: '১৩ পিস সেট',
+            qtySold: 1,
+            revenue: 2300,
+          },
+        ],
+        expenses: [],
+        purchases: demoPurchases,
+        movements: demoMovements,
+        dues: [],
       });
 
     default:
