@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import bcrypt from 'bcryptjs';
-import { DEFAULT_DELIVERY_AREAS, BUSINESS_INFO, getDhakaDateString } from '@feni/shared';
+import { DEFAULT_DELIVERY_AREAS, BUSINESS_INFO, getDhakaDateString, TURKI_SOFA_COVERS } from '@feni/shared';
 import { getDb, withTransaction } from './connection.js';
 import { runMigrations } from './schema.js';
 
@@ -184,6 +184,51 @@ export function seedDemoData(force = false): { seeded: boolean } {
           { id: 'var-swan-set-10', sku: 'FPG-SWAN-SUP-SET', size: '1 Set (5 Back + 5 Seat)', qualityGrade: 'Top Grade', materialOrColor: 'Charcoal Black High-Density', purchaseCost: 6900, sellingPrice: 8633, offerPrice: null, stockQty: 12, lowStockThreshold: 3 },
           { id: 'var-swan-67-4', sku: 'FPG-SWAN-SUP-67', size: '6x7 ft × 4"', qualityGrade: 'Top Grade', materialOrColor: 'Charcoal Black High-Density', purchaseCost: 6100, sellingPrice: 7800, offerPrice: 7400, stockQty: 8, lowStockThreshold: 2 },
           { id: 'var-swan-57-4', sku: 'FPG-SWAN-SUP-57', size: '5x7 ft × 4"', qualityGrade: 'Top Grade', materialOrColor: 'Charcoal Black High-Density', purchaseCost: 5300, sellingPrice: 6800, offerPrice: null, stockQty: 10, lowStockThreshold: 2 },
+        ],
+      },
+      {
+        id: 'prod-swan-comfort-foam',
+        categoryId: 'foam',
+        slug: 'swan-comfort-foam',
+        nameBn: 'সোয়ান কম্ফোর্ট ফোম (Swan Comfort Foam)',
+        nameEn: 'Swan Comfort Foam',
+        descriptionBn: 'অফিসিয়াল সোয়ান (Swan) মিডিয়াম গ্রেড কম্ফোর্ট ফোম। নরম ও আরামদায়ক সাপোর্টের জন্য টেকসই, নন-অ্যালার্জিক এবং দীর্ঘস্থায়ী সোফা ও বেড ফোম।',
+        descriptionEn: 'Official Swan Comfort medium-grade foam delivering balanced softness, high-density support, accurate measurements, non-allergic comfort, and lasting durability.',
+        images: ['/images/products/swan-comfort-foam.jpg'],
+        featured: 1,
+        variants: [
+          { id: 'var-swan-cmf-set', sku: 'FPG-SWAN-CMF-SET', size: '1 Set (5 Back + 5 Seat)', qualityGrade: 'Medium Grade', materialOrColor: 'Rose Pink Medium-Density', purchaseCost: 5600, sellingPrice: 6979, offerPrice: null, stockQty: 14, lowStockThreshold: 3 },
+          { id: 'var-swan-cmf-67', sku: 'FPG-SWAN-CMF-67', size: '6x7 ft × 4"', qualityGrade: 'Medium Grade', materialOrColor: 'Rose Pink Medium-Density', purchaseCost: 5000, sellingPrice: 6400, offerPrice: null, stockQty: 9, lowStockThreshold: 2 },
+        ],
+      },
+      {
+        id: 'prod-swan-standard-foam',
+        categoryId: 'foam',
+        slug: 'swan-standard-foam',
+        nameBn: 'সোয়ান স্ট্যান্ডার্ড ফোম (Swan Standard Foam)',
+        nameEn: 'Swan Standard Foam',
+        descriptionBn: 'অফিসিয়াল সোয়ান (Swan) স্ট্যান্ডার্ড গ্রেড ফোম। প্রতিদিনের সোফা ও বেড ব্যবহারের জন্য সাশ্রয়ী, টেকসই ও আরামদায়ক ফোম।',
+        descriptionEn: 'Official Swan Standard grade foam crafted for reliable everyday sofa and bedding support with durable density and non-allergic finish.',
+        images: ['/images/products/swan-standard-foam.jpg'],
+        featured: 1,
+        variants: [
+          { id: 'var-swan-std-set', sku: 'FPG-SWAN-STD-SET', size: '1 Set (5 Back + 5 Seat)', qualityGrade: 'Standard Grade', materialOrColor: 'Emerald Green Standard', purchaseCost: 4800, sellingPrice: 6003, offerPrice: null, stockQty: 16, lowStockThreshold: 4 },
+          { id: 'var-swan-std-67', sku: 'FPG-SWAN-STD-67', size: '6x7 ft × 4"', qualityGrade: 'Standard Grade', materialOrColor: 'Emerald Green Standard', purchaseCost: 4300, sellingPrice: 5500, offerPrice: null, stockQty: 10, lowStockThreshold: 3 },
+        ],
+      },
+      {
+        id: 'prod-swan-exclusive-foam',
+        categoryId: 'foam',
+        slug: 'swan-exclusive-foam',
+        nameBn: 'সোয়ান এক্সক্লুসিভ ফোম (Swan Exclusive Foam)',
+        nameEn: 'Swan Exclusive Foam',
+        descriptionBn: 'অফিসিয়াল সোয়ান (Swan) প্রিমিয়াম এক্সক্লুসিভ গ্রেড হাই-ডেনসিটি ফোম। সর্বোচ্চ টেকসই ক্ষমতা, অর্থোপেডিক সাপোর্ট এবং লাক্সারি সোফা ও ম্যাট্রেস ব্যবহারের জন্য।',
+        descriptionEn: 'Official Swan Exclusive flagship high-density foam offering maximum durability, superior back support, and luxury cushioning.',
+        images: ['/images/products/swan-exclusive-foam.jpg'],
+        featured: 1,
+        variants: [
+          { id: 'var-swan-exc-set', sku: 'FPG-SWAN-EXC-SET', size: '1 Set (5 Back + 5 Seat)', qualityGrade: 'Exclusive Grade', materialOrColor: 'Burgundy Wine High-Density', purchaseCost: 11200, sellingPrice: 13922, offerPrice: null, stockQty: 8, lowStockThreshold: 2 },
+          { id: 'var-swan-exc-67', sku: 'FPG-SWAN-EXC-67', size: '6x7 ft × 5"', qualityGrade: 'Exclusive Grade', materialOrColor: 'Burgundy Wine High-Density', purchaseCost: 10200, sellingPrice: 12800, offerPrice: null, stockQty: 6, lowStockThreshold: 2 },
         ],
       },
       {
@@ -398,6 +443,35 @@ export function seedDemoData(force = false): { seeded: boolean } {
         });
       });
     }
+
+    // Add all Turki Sofa Cover products from bismillahparda.com catalog
+    TURKI_SOFA_COVERS.forEach((sc, idx) => {
+      productsData.push({
+        id: `prod-turki-sc-${sc.num}`,
+        categoryId: 'sofa_cover',
+        slug: `turki-sofa-cover-${sc.num}`,
+        nameBn: sc.title,
+        nameEn: `Turki Sofa Cover #${sc.num}`,
+        descriptionBn: `${sc.title} — প্রিমিয়াম তুর্কি স্ট্রেচ ও জ্যাকার্ড সোফা কাভার। সহজে ধোয়া যায় এবং সোফাকে ধুলাবালি ও দাগ থেকে সুরক্ষা দেয়।`,
+        descriptionEn: `Premium Turkish sofa cover (${sc.title}) — washable, stretchable, and dust-resistant.`,
+        images: [sc.file],
+        featured: idx < 4 ? 1 : 0,
+        variants: [
+          {
+            id: `var-turki-sc-${sc.num}`,
+            sku: `FPG-TRK-SC-${sc.num}`,
+            size: 'Standard Fit',
+            qualityGrade: 'Turkish Premium',
+            materialOrColor: `Design #${sc.num}`,
+            purchaseCost: Math.round(sc.price * 0.72),
+            sellingPrice: sc.price,
+            offerPrice: null,
+            stockQty: 15,
+            lowStockThreshold: 3,
+          },
+        ],
+      });
+    });
 
     for (const p of productsData) {
       db.prepare(`
