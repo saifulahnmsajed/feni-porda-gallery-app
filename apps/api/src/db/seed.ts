@@ -171,6 +171,22 @@ export function seedDemoData(force = false): { seeded: boolean } {
         ],
       },
       {
+        id: 'prod-swan-super-foam',
+        categoryId: 'foam',
+        slug: 'swan-super-foam',
+        nameBn: 'সোয়ান সুপার ফোম (Swan Super Foam)',
+        nameEn: 'Swan Super Foam',
+        descriptionBn: 'অফিসিয়াল সোয়ান (Swan) টপ গ্রেড হাই-ডেনসিটি সুপার ফোম। কোমর ও পিঠের সাপোর্টের জন্য দীর্ঘস্থায়ী, নন-অ্যালার্জিক এবং আরামদায়ক সোফা ও বেড ফোম।',
+        descriptionEn: 'Official Swan Super top-grade high-density foam engineered for firm back support, accurate measurements, non-allergic comfort, and long-lasting durability.',
+        images: ['/images/products/swan-super-foam.jpg'],
+        featured: 1,
+        variants: [
+          { id: 'var-swan-set-10', sku: 'FPG-SWAN-SUP-SET', size: '1 Set (5 Back + 5 Seat)', qualityGrade: 'Top Grade', materialOrColor: 'Charcoal Black High-Density', purchaseCost: 6900, sellingPrice: 8633, offerPrice: null, stockQty: 12, lowStockThreshold: 3 },
+          { id: 'var-swan-67-4', sku: 'FPG-SWAN-SUP-67', size: '6x7 ft × 4"', qualityGrade: 'Top Grade', materialOrColor: 'Charcoal Black High-Density', purchaseCost: 6100, sellingPrice: 7800, offerPrice: 7400, stockQty: 8, lowStockThreshold: 2 },
+          { id: 'var-swan-57-4', sku: 'FPG-SWAN-SUP-57', size: '5x7 ft × 4"', qualityGrade: 'Top Grade', materialOrColor: 'Charcoal Black High-Density', purchaseCost: 5300, sellingPrice: 6800, offerPrice: null, stockQty: 10, lowStockThreshold: 2 },
+        ],
+      },
+      {
         id: 'prod-fiber-pillow',
         categoryId: 'pillow',
         slug: 'hotel-microfiber-pillow',
