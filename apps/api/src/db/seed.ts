@@ -389,6 +389,28 @@ export function seedDemoData(force = false): { seeded: boolean } {
         ],
       },
       {
+        id: 'prod-indo-sofa-mat',
+        categoryId: 'sofa_mat',
+        slug: 'indo-sofa-mat',
+        nameBn: 'ইন্দো সোফার ম্যাট (Indo Mat)',
+        nameEn: 'Indo Sofa Mat (5 Seater Set)',
+        descriptionBn: 'প্রিমিয়াম জ্যাকার্ড ও হেভি চেনিল ফ্যাব্রিকের তৈরি ইন্দো সোফার ম্যাট (৫ সিট সেট)। আকর্ষণীয় ফুল ও জ্যামিতিক ডিজাইন — সোফাকে রাখে সুরক্ষিত ও দৃষ্টিনন্দন।',
+        descriptionEn: 'Premium heavy woven jacquard Indo Sofa Mat set (5 seater) available in 4 classic floral and geometric designs.',
+        images: [
+          '/images/products/indo-sofa-mat-1.jpg',
+          '/images/products/indo-sofa-mat-2.jpg',
+          '/images/products/indo-sofa-mat-3.jpg',
+          '/images/products/indo-sofa-mat-4.jpg',
+        ],
+        featured: 1,
+        variants: [
+          { id: 'var-indo-mat-d1', sku: 'FPG-INDO-MAT-01', size: '৫ সিট সেট (৩+১+১)', qualityGrade: 'Indo Premium', materialOrColor: 'Brown Floral Vase', purchaseCost: 1750, sellingPrice: 2300, offerPrice: null, stockQty: 15, lowStockThreshold: 3 },
+          { id: 'var-indo-mat-d2', sku: 'FPG-INDO-MAT-02', size: '৫ সিট সেট (৩+১+১)', qualityGrade: 'Indo Premium', materialOrColor: 'Maroon & Gold Check', purchaseCost: 1750, sellingPrice: 2300, offerPrice: null, stockQty: 15, lowStockThreshold: 3 },
+          { id: 'var-indo-mat-d3', sku: 'FPG-INDO-MAT-03', size: '৫ সিট সেট (৩+১+১)', qualityGrade: 'Indo Premium', materialOrColor: 'Maroon Sunburst Floral', purchaseCost: 1750, sellingPrice: 2300, offerPrice: null, stockQty: 15, lowStockThreshold: 3 },
+          { id: 'var-indo-mat-d4', sku: 'FPG-INDO-MAT-04', size: '৫ সিট সেট (৩+১+১)', qualityGrade: 'Indo Premium', materialOrColor: 'Brown Medallion', purchaseCost: 1750, sellingPrice: 2300, offerPrice: null, stockQty: 15, lowStockThreshold: 3 },
+        ],
+      },
+      {
         id: 'prod-sofa-mat-velvet',
         categoryId: 'sofa_mat',
         slug: 'turkish-velvet-sofa-mat',
