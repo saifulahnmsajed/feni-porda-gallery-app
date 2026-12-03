@@ -6,6 +6,11 @@ import { getDb } from '../db/connection.js';
 import { isStaffRole, optionalAuth, requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
 import { getProductBySlugOrId, getShopSettings, listProducts } from '../services/catalogService.js';
 import { buildInvoiceData, createOnlineOrder, hydrateOrder, ServiceError } from '../services/orderService.js';
+import {
+  createBkashPaymentSession,
+  executeAndVerifyBkashPayment,
+  isBkashGatewayConfigured,
+} from '../services/bkashService.js';
 
 export const publicRouter = Router();
 
@@ -308,5 +313,81 @@ publicRouter.get('/invoices/:type/:id', optionalAuth, (req: AuthenticatedRequest
       return;
     }
     throw err;
+  }
+});
+
+// bKash Tokenized Checkout API Integration
+publicRouter.get('/payments/bkash/status', (_req, res) => {
+  const settings = getShopSettings();
+  res.json({
+    gatewayConfigured: isBkashGatewayConfigured(),
+    merchantNumber: settings.paymentNumber,
+    accountType: settings.paymentAccountType,
+  });
+});
+
+publicRouter.post('/payments/bkash/create', optionalAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    if (!isBkashGatewayConfigured()) {
+      res.status(503).json({
+        error:
+          'bKash Merchant API credentials (BKASH_APP_KEY, BKASH_APP_SECRET, BKASH_USERNAME, BKASH_PASSWORD) সার্ভারে সেট করা নেই। ম্যানুয়াল মার্চেন্ট পেমেন্ট (01918244690) ব্যবহার করুন।',
+      });
+      return;
+    }
+
+    const orderId = typeof req.body?.orderId === 'string' ? req.body.orderId : '';
+    let order = orderId ? hydrateOrder(orderId, false) : null;
+    if (!order && req.body?.checkoutPayload) {
+      order = createOnlineOrder(req.body.checkoutPayload, req.user);
+    }
+    if (!order) {
+      res.status(400).json({ error: 'Valid orderId or checkoutPayload is required' });
+      return;
+    }
+
+    const apiBase = (process.env.PUBLIC_API_URL || `http://${req.headers.host || 'localhost:4000'}`).replace(/\/$/, '');
+    const callbackUrl = `${apiBase}/api/payments/bkash/callback`;
+
+    const session = await createBkashPaymentSession({
+      orderId: order.id,
+      orderRef: order.orderRef,
+      amount: order.totalAmount,
+      customerPhone: order.customerPhone,
+      callbackUrl,
+    });
+
+    res.json({
+      order,
+      paymentID: session.paymentID,
+      bkashURL: session.bkashURL,
+    });
+  } catch (err) {
+    if (err instanceof ServiceError) {
+      res.status(err.status).json({ error: err.message });
+      return;
+    }
+    console.error(err);
+    res.status(500).json({ error: 'bKash গেটওয়ে শুরু করতে সমস্যা হয়েছে' });
+  }
+});
+
+publicRouter.get('/payments/bkash/callback', async (req, res) => {
+  const paymentID = typeof req.query.paymentID === 'string' ? req.query.paymentID : '';
+  const status = typeof req.query.status === 'string' ? req.query.status : '';
+  const webBase = (process.env.PUBLIC_WEB_URL || 'http://localhost:5173').replace(/\/$/, '');
+
+  if (status !== 'success' || !paymentID) {
+    res.redirect(`${webBase}/checkout?bkashStatus=${encodeURIComponent(status || 'failed')}`);
+    return;
+  }
+
+  try {
+    const result = await executeAndVerifyBkashPayment(paymentID);
+    res.redirect(
+      `${webBase}/track?orderRef=${encodeURIComponent(result.orderRef)}&token=${encodeURIComponent(result.trackingToken)}&bkashPaid=1`,
+    );
+  } catch (err: any) {
+    res.redirect(`${webBase}/checkout?bkashError=${encodeURIComponent(err?.message || 'Payment verification failed')}`);
   }
 });

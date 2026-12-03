@@ -151,6 +151,24 @@ export class FeniApiClient {
     });
   }
 
+  async getBkashGatewayStatus(): Promise<{
+    gatewayConfigured: boolean;
+    merchantNumber: string;
+    accountType: string;
+  }> {
+    return this.request('/api/payments/bkash/status');
+  }
+
+  async createBkashGatewayPayment(payload: {
+    orderId?: string;
+    checkoutPayload?: Record<string, unknown>;
+  }): Promise<{ order: OnlineOrder; paymentID: string; bkashURL: string }> {
+    return this.request('/api/payments/bkash/create', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
   async requestTrackingOtp(orderRef: string, phone: string): Promise<{ message: string; demoOtp?: string }> {
     return this.request('/api/orders/track/request-otp', {
       method: 'POST',

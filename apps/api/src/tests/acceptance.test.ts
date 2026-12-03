@@ -251,3 +251,17 @@ test('5. Security: Guest tracking isolation & RBAC enforcement', async () => {
   const salesSettings = await api('/api/admin/settings', { method: 'PUT', token: salesToken, body: {} });
   assert.equal(salesSettings.status, 403);
 });
+
+test('6. bKash gateway status returns Merchant 01918244690 and create guards missing credentials', async () => {
+  const statusRes = await api('/api/payments/bkash/status');
+  assert.equal(statusRes.status, 200);
+  assert.equal(statusRes.data.merchantNumber, '01918244690');
+  assert.equal(statusRes.data.accountType, 'Merchant');
+  assert.equal(statusRes.data.gatewayConfigured, false);
+
+  const createRes = await api('/api/payments/bkash/create', {
+    method: 'POST',
+    body: { orderId: 'ord-demo-pending' },
+  });
+  assert.equal(createRes.status, 503);
+});

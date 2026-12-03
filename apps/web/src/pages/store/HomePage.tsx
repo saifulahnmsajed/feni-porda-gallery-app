@@ -177,11 +177,6 @@ export function HomePage() {
             products={sofaMatProducts}
           />
           <CuratedSection
-            title="ম্যাট্রেস (MATTRESS)"
-            viewAllTo="/products?category=mattress"
-            products={mattressProducts}
-          />
-          <CuratedSection
             title="ফোম (FOAM)"
             viewAllTo="/products?category=foam"
             products={foamProducts}
@@ -195,6 +190,11 @@ export function HomePage() {
             title="বালিশের কাভার (PILLOW COVER)"
             viewAllTo="/products?category=pillow_cover"
             products={pillowCoverProducts}
+          />
+          <CuratedSection
+            title="ম্যাট্রেস (MATTRESS)"
+            viewAllTo="/products?category=mattress"
+            products={mattressProducts}
           />
         </div>
       )}

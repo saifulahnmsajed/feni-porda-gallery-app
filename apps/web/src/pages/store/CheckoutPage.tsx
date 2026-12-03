@@ -32,11 +32,19 @@ export function CheckoutPage() {
   );
   const [senderNumber, setSenderNumber] = useState('');
   const [transactionId, setTransactionId] = useState('');
+  const [bkashGatewayReady, setBkashGatewayReady] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [createdOrder, setCreatedOrder] = useState<OnlineOrder | null>(null);
   const clientRequestIdRef = useRef(`chk-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+
+  useEffect(() => {
+    api
+      .getBkashGatewayStatus()
+      .then((s) => setBkashGatewayReady(Boolean(s.gatewayConfigured)))
+      .catch(() => setBkashGatewayReady(false));
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -72,6 +80,24 @@ export function CheckoutPage() {
 
     setSubmitting(true);
     try {
+      if (paymentMethod === 'bkash' && bkashGatewayReady && !transactionId.trim()) {
+        const gw = await api.createBkashGatewayPayment({
+          checkoutPayload: {
+            clientRequestId: clientRequestIdRef.current,
+            customerName,
+            customerPhone,
+            deliveryAreaId,
+            deliveryAddress,
+            deliveryNotes: deliveryNotes || null,
+            paymentMethod: 'cod', // order created first, then verified via bKash gateway callback
+            items: items.map((i) => ({ variantId: i.variantId, qty: i.qty })),
+          },
+        });
+        clearCart();
+        window.location.href = gw.bkashURL;
+        return;
+      }
+
       const res = await api.createOrder({
         clientRequestId: clientRequestIdRef.current,
         customerName,
@@ -307,47 +333,60 @@ export function CheckoutPage() {
 
             {(paymentMethod === 'bkash' || paymentMethod === 'nagad') && (
               <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-4 space-y-3">
-                <div className="text-sm text-teal-950">
-                  {paymentMethod === 'bkash' ? (
-                    <>
-                      আপনার bKash অ্যাপ থেকে <strong>Make Payment (পেমেন্ট করুন)</strong> অপশনে গিয়ে নিচের মার্চেন্ট নম্বরে{' '}
-                      <strong className="text-base">{formatBDT(grandTotal)}</strong> পেমেন্ট করুন ({settings.paymentAccountType}):
-                    </>
-                  ) : (
-                    <>
-                      নিচের নম্বরে <strong className="text-base">{formatBDT(grandTotal)}</strong> Nagad Send Money করুন:
-                    </>
-                  )}
-                  <div className="mt-1 font-mono text-lg font-bold text-teal-800">{settings.paymentNumber}</div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">যে নম্বর থেকে পাঠিয়েছেন *</label>
-                    <input
-                      required
-                      type="tel"
-                      value={senderNumber}
-                      onChange={(e) => setSenderNumber(e.target.value)}
-                      placeholder="01XXXXXXXXX"
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-                    />
+                {paymentMethod === 'bkash' && bkashGatewayReady ? (
+                  <div className="text-sm text-teal-950 space-y-1">
+                    <div className="font-bold text-emerald-800">
+                      bKash Tokenized Checkout Gateway সক্রিয় আছে (Merchant: {settings.paymentNumber})
+                    </div>
+                    <p className="text-xs text-slate-600">
+                      “অর্ডার কনফার্ম করুন” বাটনে ক্লিক করলে আপনাকে সরাসরি bKash-এর অফিসিয়াল পেমেন্ট গেটওয়েতে নিয়ে যাওয়া হবে।
+                    </p>
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Transaction ID (TrxID) *</label>
-                    <input
-                      required
-                      type="text"
-                      value={transactionId}
-                      onChange={(e) => setTransactionId(e.target.value)}
-                      placeholder="যেমন: BKA98451234"
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono"
-                    />
-                  </div>
-                </div>
-                <p className="text-xs text-teal-800 flex items-center gap-1.5">
-                  <ShieldAlert className="h-4 w-4 shrink-0" />
-                  সাবমিট করার পর পেমেন্টটি “যাচাইয়ের অপেক্ষায় (Awaiting Verification)” হিসেবে থাকবে।
-                </p>
+                ) : (
+                  <>
+                    <div className="text-sm text-teal-950">
+                      {paymentMethod === 'bkash' ? (
+                        <>
+                          আপনার bKash অ্যাপ থেকে <strong>Make Payment (পেমেন্ট করুন)</strong> অপশনে গিয়ে নিচের মার্চেন্ট নম্বরে{' '}
+                          <strong className="text-base">{formatBDT(grandTotal)}</strong> পেমেন্ট করুন ({settings.paymentAccountType}):
+                        </>
+                      ) : (
+                        <>
+                          নিচের নম্বরে <strong className="text-base">{formatBDT(grandTotal)}</strong> Nagad Send Money করুন:
+                        </>
+                      )}
+                      <div className="mt-1 font-mono text-lg font-bold text-teal-800">{settings.paymentNumber}</div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">যে নম্বর থেকে পাঠিয়েছেন *</label>
+                        <input
+                          required
+                          type="tel"
+                          value={senderNumber}
+                          onChange={(e) => setSenderNumber(e.target.value)}
+                          placeholder="01XXXXXXXXX"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Transaction ID (TrxID) *</label>
+                        <input
+                          required
+                          type="text"
+                          value={transactionId}
+                          onChange={(e) => setTransactionId(e.target.value)}
+                          placeholder="যেমন: BKA98451234"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono"
+                        />
+                      </div>
+                    </div>
+                    <p className="text-xs text-teal-800 flex items-center gap-1.5">
+                      <ShieldAlert className="h-4 w-4 shrink-0" />
+                      সাবমিট করার পর পেমেন্টটি “যাচাইয়ের অপেক্ষায় (Awaiting Verification)” হিসেবে থাকবে।
+                    </p>
+                  </>
+                )}
               </div>
             )}
           </div>
