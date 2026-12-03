@@ -271,6 +271,78 @@ adminRouter.put('/products/:id', requireRole('owner', 'inventory_staff'), (req, 
   }
 });
 
+adminRouter.patch('/products/:id/quick', requireRole('owner', 'inventory_staff'), (req, res) => {
+  const productId = String(req.params.id);
+  const { status, featured } = req.body || {};
+  const db = getDb();
+  const existing = db.prepare('SELECT * FROM products WHERE id = ?').get(productId) as any;
+  if (!existing) {
+    res.status(404).json({ error: 'পণ্য পাওয়া যায়নি' });
+    return;
+  }
+
+  const nextStatus =
+    status && ['draft', 'active', 'archived'].includes(status) ? status : existing.status;
+  const nextFeatured =
+    typeof featured === 'boolean' ? (featured ? 1 : 0) : existing.featured;
+
+  db.prepare('UPDATE products SET status = ?, featured = ?, updated_at = ? WHERE id = ?').run(
+    nextStatus,
+    nextFeatured,
+    new Date().toISOString(),
+    productId,
+  );
+  res.json({ product: getProductBySlugOrId(productId, true, true) });
+});
+
+adminRouter.post('/products/bulk-status', requireRole('owner', 'inventory_staff'), (req, res) => {
+  const ids = Array.isArray(req.body?.productIds) ? req.body.productIds : [];
+  const status = req.body?.status;
+  if (ids.length === 0 || !['draft', 'active', 'archived'].includes(status)) {
+    res.status(400).json({ error: 'সঠিক পণ্য এবং স্ট্যাটাস নির্বাচন করুন' });
+    return;
+  }
+  const now = new Date().toISOString();
+  withTransaction((db) => {
+    const stmt = db.prepare('UPDATE products SET status = ?, updated_at = ? WHERE id = ?');
+    for (const id of ids) {
+      stmt.run(status, now, String(id));
+    }
+  });
+  res.json({ updated: ids.length, status });
+});
+
+adminRouter.delete('/products/:id', requireRole('owner', 'inventory_staff'), (req, res) => {
+  const productId = String(req.params.id);
+  const db = getDb();
+  const existing = db.prepare('SELECT id FROM products WHERE id = ?').get(productId);
+  if (!existing) {
+    res.status(404).json({ error: 'পণ্য পাওয়া যায়নি' });
+    return;
+  }
+
+  // Check if any variant of this product is referenced by orders, POS, or purchases
+  const refOrder = db.prepare('SELECT id FROM order_items WHERE product_id = ? LIMIT 1').get(productId);
+  const refPos = db.prepare('SELECT id FROM pos_sale_items WHERE product_id = ? LIMIT 1').get(productId);
+  const refMov = db
+    .prepare(
+      'SELECT sm.id FROM stock_movements sm JOIN product_variants pv ON pv.id = sm.variant_id WHERE pv.product_id = ? LIMIT 1',
+    )
+    .get(productId);
+
+  if (refOrder || refPos || refMov) {
+    db.prepare("UPDATE products SET status = 'archived', updated_at = ? WHERE id = ?").run(
+      new Date().toISOString(),
+      productId,
+    );
+    res.json({ action: 'archived', message: 'পূর্বের অর্ডার/ইনভয়েস সংরক্ষণের জন্য পণ্যটি আর্কাইভ করা হয়েছে।' });
+    return;
+  }
+
+  db.prepare('DELETE FROM products WHERE id = ?').run(productId);
+  res.json({ action: 'deleted', message: 'পণ্যটি স্থায়ীভাবে মুছে ফেলা হয়েছে।' });
+});
+
 adminRouter.get('/products/export-csv', requireRole('owner', 'inventory_staff'), (_req, res) => {
   const db = getDb();
   const rows = db

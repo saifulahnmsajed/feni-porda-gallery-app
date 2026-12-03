@@ -1,8 +1,22 @@
 import React, { useEffect, useState } from 'react';
-import { Download, Edit3, Plus, Search, Upload } from 'lucide-react';
+import {
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Edit3,
+  Plus,
+  Search,
+  Star,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
 import { CATEGORIES, formatBDT, type Product, type ProductStatus } from '@feni/shared';
-import { API_BASE_URL, api, getStoredToken } from '../../lib/api';
-import { ErrorBanner, LoadingState, SuccessBanner } from '../../components/UiStates';
+import { API_BASE_URL, api, getStoredToken, resolveImageUrl } from '../../lib/api';
+import { ConfirmModal, ErrorBanner, LoadingState, SuccessBanner } from '../../components/UiStates';
+
+const PAGE_SIZE = 25;
 
 export function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -12,6 +26,11 @@ export function AdminProductsPage() {
   const [q, setQ] = useState('');
   const [category, setCategory] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [lowStockOnly, setLowStockOnly] = useState(false);
+  const [page, setPage] = useState(1);
+
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
 
   const [editing, setEditing] = useState<Product | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -19,11 +38,12 @@ export function AdminProductsPage() {
   // Form State
   const [nameBn, setNameBn] = useState('');
   const [nameEn, setNameEn] = useState('');
-  const [categoryId, setCategoryId] = useState('mattress');
+  const [categoryId, setCategoryId] = useState('curtain');
   const [status, setStatus] = useState<ProductStatus>('active');
   const [featured, setFeatured] = useState(false);
   const [descBn, setDescBn] = useState('');
-  const [imagesText, setImagesText] = useState('/images/products/orthopedic-mattress.svg');
+  const [images, setImages] = useState<string[]>([]);
+  const [newImageUrl, setNewImageUrl] = useState('');
   const [variants, setVariants] = useState<
     Array<{
       id?: string;
@@ -51,6 +71,8 @@ export function AdminProductsPage() {
         status: statusFilter !== 'all' ? statusFilter : undefined,
       });
       setProducts(res.products);
+      setPage(1);
+      setSelectedIds([]);
     } catch (err: any) {
       setError(err.message || 'পণ্য লোড ব্যর্থ হয়েছে');
     } finally {
@@ -62,25 +84,39 @@ export function AdminProductsPage() {
     load();
   }, [category, statusFilter]);
 
+  const filteredProducts = lowStockOnly
+    ? products.filter((p) => p.variants.some((v) => v.stockQty <= v.lowStockThreshold))
+    : products;
+
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
+  const paginated = filteredProducts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  const activeCount = products.filter((p) => p.status === 'active').length;
+  const draftCount = products.filter((p) => p.status === 'draft').length;
+  const lowStockCount = products.filter((p) =>
+    p.variants.some((v) => v.stockQty <= v.lowStockThreshold),
+  ).length;
+
   function openNew() {
     setEditing(null);
     setNameBn('');
     setNameEn('');
-    setCategoryId('mattress');
+    setCategoryId('curtain');
     setStatus('active');
     setFeatured(false);
     setDescBn('');
-    setImagesText('/images/products/orthopedic-mattress.svg');
+    setImages(['/images/fb/curtain-col-1.jpg']);
+    setNewImageUrl('');
     setVariants([
       {
         sku: `FPG-${Math.floor(1000 + Math.random() * 9000)}`,
-        size: '6x7 ft',
+        size: '5x7 ft',
         qualityGrade: 'Premium',
         materialOrColor: '',
         purchaseCost: 0,
         sellingPrice: 1000,
         offerPrice: '',
-        stockQty: 0,
+        stockQty: 10,
         lowStockThreshold: 3,
         isActive: true,
       },
@@ -96,7 +132,8 @@ export function AdminProductsPage() {
     setStatus(p.status);
     setFeatured(p.featured);
     setDescBn(p.descriptionBn);
-    setImagesText(p.images.join(', '));
+    setImages(p.images);
+    setNewImageUrl('');
     setVariants(
       p.variants.map((v) => ({
         id: v.id,
@@ -126,10 +163,7 @@ export function AdminProductsPage() {
         nameEn,
         descriptionBn: descBn,
         descriptionEn: nameEn,
-        images: imagesText
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean),
+        images,
         status,
         featured,
         variants: variants.map((v) => ({
@@ -155,12 +189,49 @@ export function AdminProductsPage() {
     }
   }
 
+  async function handleQuickToggle(p: Product, patch: { status?: ProductStatus; featured?: boolean }) {
+    setError('');
+    try {
+      const res = await api.quickUpdateProduct(p.id, patch);
+      setProducts((prev) => prev.map((item) => (item.id === p.id ? res.product : item)));
+    } catch (err: any) {
+      setError(err.message);
+    }
+  }
+
+  async function handleBulkStatus(targetStatus: ProductStatus) {
+    if (selectedIds.length === 0) return;
+    setError('');
+    setSuccess('');
+    try {
+      const res = await api.bulkUpdateProductStatus(selectedIds, targetStatus);
+      setSuccess(`${res.updated}টি পণ্যের অবস্থা "${targetStatus}" করা হয়েছে।`);
+      load();
+    } catch (err: any) {
+      setError(err.message);
+    }
+  }
+
+  async function handleDeleteConfirm() {
+    if (!deleteTarget) return;
+    setError('');
+    setSuccess('');
+    try {
+      const res = await api.deleteOrArchiveProduct(deleteTarget.id);
+      setDeleteTarget(null);
+      setSuccess(res.message);
+      load();
+    } catch (err: any) {
+      setError(err.message);
+    }
+  }
+
   async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
       const res = await api.uploadImage(file, file.name);
-      setImagesText((prev) => (prev.trim() ? `${prev.trim()}, ${res.url}` : res.url));
+      setImages((prev) => [...prev, res.url]);
     } catch (err: any) {
       setError(err.message || 'ছবি আপলোড ব্যর্থ হয়েছে');
     }
@@ -194,12 +265,25 @@ export function AdminProductsPage() {
     }
   }
 
+  function toggleSelectAllOnPage() {
+    const pageIds = paginated.map((p) => p.id);
+    const allSelected = pageIds.every((id) => selectedIds.includes(id));
+    if (allSelected) {
+      setSelectedIds((prev) => prev.filter((id) => !pageIds.includes(id)));
+    } else {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...pageIds])));
+    }
+  }
+
   return (
     <div className="space-y-5">
+      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">পণ্য ক্যাটালগ ও ভ্যারিয়েন্ট (Catalog)</h1>
-          <p className="text-xs text-slate-500">ক্রয় মূল্য (Purchase Cost), বিক্রয় মূল্য, SKU এবং Draft/Active/Archived অবস্থা</p>
+          <h1 className="text-2xl font-bold text-slate-900">পণ্য ব্যবস্থাপনা (Product Management)</h1>
+          <p className="text-xs text-slate-500">
+            মোট পণ্য: <strong>{products.length}</strong> • Active: <strong>{activeCount}</strong> • Draft: <strong>{draftCount}</strong> • কম স্টক: <strong className="text-amber-700">{lowStockCount}</strong>
+          </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -230,129 +314,256 @@ export function AdminProductsPage() {
       {error && <ErrorBanner message={error} />}
       {success && <SuccessBanner message={success} />}
 
-      {/* Filter bar */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm flex flex-wrap gap-3 items-center">
-        <div className="relative flex-1 min-w-[200px]">
-          <input
-            type="text"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && load()}
-            placeholder="নাম বা SKU খুঁজুন..."
-            className="w-full rounded-xl border border-slate-300 pl-3 pr-9 py-2 text-sm"
-          />
-          <button type="button" onClick={load} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500">
-            <Search className="h-4 w-4" />
+      {/* Filter & Bulk Action Bar */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+        <div className="flex flex-wrap gap-3 items-center">
+          <div className="relative flex-1 min-w-[200px]">
+            <input
+              type="text"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && load()}
+              placeholder="নাম বা SKU খুঁজুন..."
+              className="w-full rounded-xl border border-slate-300 pl-3 pr-9 py-2 text-sm"
+            />
+            <button type="button" onClick={load} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500">
+              <Search className="h-4 w-4" />
+            </button>
+          </div>
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+          >
+            <option value="all">সব ক্যাটাগরি</option>
+            {CATEGORIES.map((c) => (
+              <option key={c.id} value={c.id}>{c.nameBn}</option>
+            ))}
+          </select>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+          >
+            <option value="all">সব স্ট্যাটাস</option>
+            <option value="active">Active</option>
+            <option value="draft">Draft</option>
+            <option value="archived">Archived</option>
+          </select>
+          <button
+            type="button"
+            onClick={() => {
+              setLowStockOnly((v) => !v);
+              setPage(1);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold ${
+              lowStockOnly
+                ? 'border-amber-500 bg-amber-50 text-amber-900'
+                : 'border-slate-300 bg-white text-slate-700'
+            }`}
+          >
+            <AlertTriangle className="h-3.5 w-3.5" />
+            কম স্টক ({lowStockCount})
           </button>
         </div>
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-        >
-          <option value="all">সব ক্যাটাগরি</option>
-          {CATEGORIES.map((c) => (
-            <option key={c.id} value={c.id}>{c.nameBn}</option>
-          ))}
-        </select>
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-        >
-          <option value="all">সব স্ট্যাটাস</option>
-          <option value="active">Active</option>
-          <option value="draft">Draft</option>
-          <option value="archived">Archived</option>
-        </select>
+
+        {selectedIds.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-teal-50 border border-teal-200 px-3.5 py-2 text-xs">
+            <span className="font-bold text-teal-900">{selectedIds.length}টি পণ্য নির্বাচিত হয়েছে</span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => handleBulkStatus('active')}
+                className="rounded-lg bg-emerald-600 px-3 py-1 font-bold text-white"
+              >
+                সব Active করুন
+              </button>
+              <button
+                type="button"
+                onClick={() => handleBulkStatus('draft')}
+                className="rounded-lg bg-amber-600 px-3 py-1 font-bold text-white"
+              >
+                Draft করুন
+              </button>
+              <button
+                type="button"
+                onClick={() => handleBulkStatus('archived')}
+                className="rounded-lg bg-slate-700 px-3 py-1 font-bold text-white"
+              >
+                Archive করুন
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {loading ? (
         <LoadingState />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-600 border-b border-slate-200">
-              <tr>
-                <th className="p-3.5">পণ্য (Product)</th>
-                <th className="p-3.5">অবস্থা</th>
-                <th className="p-3.5">SKU / ভ্যারিয়েন্ট</th>
-                <th className="p-3.5">ক্রয় মূল্য (Cost)</th>
-                <th className="p-3.5">বিক্রয় মূল্য</th>
-                <th className="p-3.5">মজুদ (Stock)</th>
-                <th className="p-3.5 text-right">একশন</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {products.map((p) => (
-                <tr key={p.id} className="hover:bg-slate-50/70">
-                  <td className="p-3.5">
-                    <div className="font-bold text-slate-900">{p.nameBn}</div>
-                    <div className="text-xs text-slate-500">{p.nameEn}</div>
-                  </td>
-                  <td className="p-3.5">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        p.status === 'active'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : p.status === 'draft'
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-slate-200 text-slate-700'
-                      }`}
-                    >
-                      {p.status}
-                    </span>
-                  </td>
-                  <td className="p-3.5 text-xs">
-                    {p.variants.map((v) => (
-                      <div key={v.id} className="py-0.5 font-mono">
-                        {v.sku} <span className="text-slate-500">({v.size})</span>
-                      </div>
-                    ))}
-                  </td>
-                  <td className="p-3.5 text-xs">
-                    {p.variants.map((v) => (
-                      <div key={v.id} className="py-0.5">{formatBDT(v.purchaseCost)}</div>
-                    ))}
-                  </td>
-                  <td className="p-3.5 text-xs font-semibold">
-                    {p.variants.map((v) => (
-                      <div key={v.id} className="py-0.5 text-teal-800">
-                        {formatBDT(v.offerPrice ?? v.sellingPrice)}
-                      </div>
-                    ))}
-                  </td>
-                  <td className="p-3.5 text-xs">
-                    {p.variants.map((v) => (
-                      <div
-                        key={v.id}
-                        className={`py-0.5 font-bold ${
-                          v.stockQty === 0
-                            ? 'text-rose-600'
-                            : v.stockQty <= v.lowStockThreshold
-                              ? 'text-amber-600'
-                              : 'text-slate-800'
-                        }`}
-                      >
-                        {v.stockQty} পিস
-                      </div>
-                    ))}
-                  </td>
-                  <td className="p-3.5 text-right">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(p)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold hover:bg-slate-100"
-                    >
-                      <Edit3 className="h-3.5 w-3.5" />
-                      এডিট
-                    </button>
-                  </td>
+        <>
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50 text-xs uppercase text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th className="p-3.5 w-10">
+                    <input
+                      type="checkbox"
+                      checked={paginated.length > 0 && paginated.every((p) => selectedIds.includes(p.id))}
+                      onChange={toggleSelectAllOnPage}
+                    />
+                  </th>
+                  <th className="p-3.5">ছবি ও পণ্য</th>
+                  <th className="p-3.5">অবস্থা</th>
+                  <th className="p-3.5">SKU / ভ্যারিয়েন্ট</th>
+                  <th className="p-3.5">ক্রয় (Cost)</th>
+                  <th className="p-3.5">বিক্রয় মূল্য</th>
+                  <th className="p-3.5">মজুদ</th>
+                  <th className="p-3.5 text-right">একশন</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {paginated.map((p) => (
+                  <tr key={p.id} className="hover:bg-slate-50/70">
+                    <td className="p-3.5">
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(p.id)}
+                        onChange={(e) =>
+                          setSelectedIds((prev) =>
+                            e.target.checked ? [...prev, p.id] : prev.filter((id) => id !== p.id),
+                          )
+                        }
+                      />
+                    </td>
+                    <td className="p-3.5">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={resolveImageUrl(p.images[0])}
+                          alt={p.nameBn}
+                          className="h-11 w-11 rounded-lg object-cover border border-slate-200 shrink-0"
+                        />
+                        <div>
+                          <div className="font-bold text-slate-900">{p.nameBn}</div>
+                          <div className="text-xs text-slate-500">{p.nameEn}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="p-3.5">
+                      <div className="flex items-center gap-1.5">
+                        <select
+                          aria-label={`Status for ${p.nameEn}`}
+                          value={p.status}
+                          onChange={(e) => handleQuickToggle(p, { status: e.target.value as ProductStatus })}
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold border-0 cursor-pointer ${
+                            p.status === 'active'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : p.status === 'draft'
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-slate-200 text-slate-700'
+                          }`}
+                        >
+                          <option value="active">active</option>
+                          <option value="draft">draft</option>
+                          <option value="archived">archived</option>
+                        </select>
+                        <button
+                          type="button"
+                          title="হোমপেজে ফিচার্ড টগল"
+                          onClick={() => handleQuickToggle(p, { featured: !p.featured })}
+                          className={`p-1 rounded ${p.featured ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'}`}
+                        >
+                          <Star className="h-4 w-4 fill-current" />
+                        </button>
+                      </div>
+                    </td>
+                    <td className="p-3.5 text-xs">
+                      {p.variants.map((v) => (
+                        <div key={v.id} className="py-0.5 font-mono">
+                          {v.sku} <span className="text-slate-500">({v.size})</span>
+                        </div>
+                      ))}
+                    </td>
+                    <td className="p-3.5 text-xs">
+                      {p.variants.map((v) => (
+                        <div key={v.id} className="py-0.5">{formatBDT(v.purchaseCost)}</div>
+                      ))}
+                    </td>
+                    <td className="p-3.5 text-xs font-semibold">
+                      {p.variants.map((v) => (
+                        <div key={v.id} className="py-0.5 text-teal-800">
+                          {formatBDT(v.offerPrice ?? v.sellingPrice)}
+                        </div>
+                      ))}
+                    </td>
+                    <td className="p-3.5 text-xs">
+                      {p.variants.map((v) => (
+                        <div
+                          key={v.id}
+                          className={`py-0.5 font-bold ${
+                            v.stockQty === 0
+                              ? 'text-rose-600'
+                              : v.stockQty <= v.lowStockThreshold
+                                ? 'text-amber-600'
+                                : 'text-slate-800'
+                          }`}
+                        >
+                          {v.stockQty} পিস
+                        </div>
+                      ))}
+                    </td>
+                    <td className="p-3.5 text-right whitespace-nowrap space-x-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(p)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold hover:bg-slate-100"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                        এডিট
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="মুছুন বা আর্কাইভ"
+                        onClick={() => setDeleteTarget(p)}
+                        className="inline-flex items-center rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-700 hover:bg-rose-100"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between text-xs text-slate-600">
+              <span>
+                পৃষ্ঠা {page} / {totalPages} (মোট {filteredProducts.length}টি পণ্য)
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                  className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-semibold disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  আগের পাতা
+                </button>
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-semibold disabled:opacity-40"
+                >
+                  পরের পাতা
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       {/* Modal Form */}
@@ -426,19 +637,49 @@ export function AdminProductsPage() {
               />
             </div>
 
-            <div className="flex flex-wrap items-end gap-3">
-              <div className="flex-1">
-                <label className="block text-xs font-semibold mb-1">ছবির URL (কমা দিয়ে একাধিক)</label>
-                <input
-                  value={imagesText}
-                  onChange={(e) => setImagesText(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
-                />
+            {/* Visual Image Manager */}
+            <div className="space-y-2 border-t border-slate-100 pt-3">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold text-slate-700">পণ্যের ছবি (Product Photos)</label>
+                <label className="cursor-pointer rounded-xl border border-teal-300 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800">
+                  + ছবি আপলোড
+                  <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+                </label>
               </div>
-              <label className="cursor-pointer rounded-xl border border-teal-300 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800">
-                ছবি আপলোড
-                <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
-              </label>
+              <div className="flex flex-wrap gap-2">
+                {images.map((img, i) => (
+                  <div key={img + i} className="relative h-16 w-16 rounded-lg border border-slate-200 overflow-hidden">
+                    <img src={resolveImageUrl(img)} alt="" className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
+                      className="absolute top-0.5 right-0.5 rounded-full bg-rose-600 p-0.5 text-white"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  value={newImageUrl}
+                  onChange={(e) => setNewImageUrl(e.target.value)}
+                  placeholder="অথবা ছবির URL পেস্ট করুন..."
+                  className="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (newImageUrl.trim()) {
+                      setImages((prev) => [...prev, newImageUrl.trim()]);
+                      setNewImageUrl('');
+                    }
+                  }}
+                  className="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold"
+                >
+                  যোগ করুন
+                </button>
+              </div>
             </div>
 
             <label className="inline-flex items-center gap-2 text-xs font-semibold">
@@ -475,7 +716,16 @@ export function AdminProductsPage() {
               </div>
 
               {variants.map((v, idx) => (
-                <div key={idx} className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+                <div key={idx} className="relative grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+                  {!v.id && variants.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setVariants((prev) => prev.filter((_, i) => i !== idx))}
+                      className="absolute -top-2 -right-2 rounded-full bg-rose-600 p-1 text-white shadow"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
                   <input
                     required
                     placeholder="SKU"
@@ -565,6 +815,16 @@ export function AdminProductsPage() {
           </form>
         </div>
       )}
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        danger
+        title="পণ্য মুছুন বা আর্কাইভ করুন"
+        message={`আপনি কি "${deleteTarget?.nameBn}" পণ্যটি মুছে ফেলতে চান? (পূর্বের অর্ডার/বিক্রয় থাকলে এটি নিরাপদে Archived হবে)`}
+        confirmLabel="হ্যাঁ, নিশ্চিত করুন"
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteConfirm}
+      />
     </div>
   );
 }

@@ -246,6 +246,32 @@ export class FeniApiClient {
     );
   }
 
+  async quickUpdateProduct(
+    productId: string,
+    payload: { status?: 'draft' | 'active' | 'archived'; featured?: boolean },
+  ): Promise<{ product: Product }> {
+    return this.request<{ product: Product }>(`/api/admin/products/${productId}/quick`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async bulkUpdateProductStatus(
+    productIds: string[],
+    status: 'draft' | 'active' | 'archived',
+  ): Promise<{ updated: number; status: string }> {
+    return this.request('/api/admin/products/bulk-status', {
+      method: 'POST',
+      body: JSON.stringify({ productIds, status }),
+    });
+  }
+
+  async deleteOrArchiveProduct(productId: string): Promise<{ action: 'deleted' | 'archived'; message: string }> {
+    return this.request(`/api/admin/products/${productId}`, {
+      method: 'DELETE',
+    });
+  }
+
   async uploadImage(file: File | Blob, filename = 'upload.png'): Promise<{ url: string }> {
     const form = new FormData();
     form.append('file', file, filename);
