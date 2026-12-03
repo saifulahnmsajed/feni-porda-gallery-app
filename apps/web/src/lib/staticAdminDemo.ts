@@ -474,7 +474,7 @@ export function getStaticDemoHandler(prop: string | symbol, getToken: () => stri
             productNameBn: p.nameBn,
             productImage: p.images[0] || null,
             variantLabel: v.size,
-            movementType: payload.type,
+            movementType: payload.movementType || payload.type || 'adjustment',
             qtyChange: payload.qtyChange,
             qtyBefore: before,
             qtyAfter: v.stockQty,
