@@ -31,7 +31,7 @@ const CATEGORY_NAV = [
   { to: '/products?category=mattress', label: 'ম্যাট্রেস' },
   { to: '/products?category=foam', label: 'ফোম' },
   { to: '/products?category=pillow', label: 'বালিশ' },
-  { to: '/products?category=pillow_cover', label: 'বালিশের কাভার' },
+  { to: '/products?category=pillow_cover', label: 'অন্যান্য' },
   { to: '/products', label: 'সব পণ্য' },
   { to: '/track', label: 'অর্ডার ট্র্যাক' },
 ];

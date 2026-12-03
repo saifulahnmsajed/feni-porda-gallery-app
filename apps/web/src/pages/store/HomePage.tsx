@@ -187,14 +187,14 @@ export function HomePage() {
             products={pillowProducts}
           />
           <CuratedSection
-            title="বালিশের কাভার (PILLOW COVER)"
-            viewAllTo="/products?category=pillow_cover"
-            products={pillowCoverProducts}
-          />
-          <CuratedSection
             title="ম্যাট্রেস (MATTRESS)"
             viewAllTo="/products?category=mattress"
             products={mattressProducts}
+          />
+          <CuratedSection
+            title="অন্যান্য (OTHER)"
+            viewAllTo="/products?category=pillow_cover"
+            products={pillowCoverProducts}
           />
         </div>
       )}

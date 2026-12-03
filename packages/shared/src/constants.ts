@@ -25,9 +25,9 @@ export const CATEGORIES = [
   { id: 'mattress', slug: 'mattress', nameEn: 'Mattress', nameBn: 'ম্যাট্রেস', label: 'ম্যাট্রেস (Mattress)' },
   { id: 'foam', slug: 'foam', nameEn: 'Foam', nameBn: 'ফোম', label: 'ফোম (Foam)' },
   { id: 'pillow', slug: 'pillow', nameEn: 'Pillow', nameBn: 'বালিশ', label: 'বালিশ (Pillow)' },
-  { id: 'pillow_cover', slug: 'pillow-cover', nameEn: 'Pillow Cover', nameBn: 'বালিশের কাভার', label: 'বালিশের কাভার (Pillow Cover)' },
   { id: 'mattress_cover', slug: 'mattress-cover', nameEn: 'Mattress Cover', nameBn: 'ম্যাট্রেসের কাভার', label: 'ম্যাট্রেসের কাভার (Mattress Cover)' },
   { id: 'foam_cover', slug: 'foam-cover', nameEn: 'Foam Cover', nameBn: 'ফোমের কাভার', label: 'ফোমের কাভার (Foam Cover)' },
+  { id: 'pillow_cover', slug: 'other', nameEn: 'Other', nameBn: 'অন্যান্য', label: 'অন্যান্য (Other)' },
 ] as const;
 
 export type CategoryId = (typeof CATEGORIES)[number]['id'];
