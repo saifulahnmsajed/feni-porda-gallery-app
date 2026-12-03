@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" rx="24" fill="url(#g)"/>
+  
+        <polygon points="90,235 460,235 510,185 140,185" fill="#ffffff" stroke="#0d9488" stroke-width="4"/>
+        <polygon points="90,235 460,235 460,275 90,275" fill="#0d9488" opacity="0.22" stroke="#0d9488" stroke-width="4"/>
+        <polygon points="460,235 510,185 510,225 460,275" fill="#0d9488" opacity="0.38" stroke="#0d9488" stroke-width="4"/>
+        
+  <rect x="40" y="318" width="520" height="58" rx="12" fill="#0d9488" opacity="0.08"/>
+  <text x="300" y="344" font-family="sans-serif" font-size="18" font-weight="700" fill="#0d9488" text-anchor="middle">সুপার হার্ড রিবন্ডেড ফোম</text>
+  <text x="300" y="366" font-family="sans-serif" font-size="13" font-weight="600" fill="#475569" text-anchor="middle">REBONDED FOAM 4" • ফেনী পর্দা গ্যালারী</text>
+</svg>
