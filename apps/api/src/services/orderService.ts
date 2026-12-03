@@ -47,7 +47,14 @@ export function hydrateOrder(orderId: string, includeStaffFields: boolean): Onli
   const row = db.prepare('SELECT * FROM online_orders WHERE id = ?').get(orderId) as any;
   if (!row) return null;
 
-  const itemRows = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(orderId) as any[];
+  const itemRows = db
+    .prepare(
+      `SELECT oi.*, p.images AS product_images
+       FROM order_items oi
+       LEFT JOIN products p ON p.id = oi.product_id
+       WHERE oi.order_id = ?`,
+    )
+    .all(orderId) as any[];
   const paymentRows = db
     .prepare('SELECT * FROM payment_submissions WHERE order_id = ? ORDER BY created_at DESC')
     .all(orderId) as any[];
@@ -78,20 +85,32 @@ export function hydrateOrder(orderId: string, includeStaffFields: boolean): Onli
     totalAmount: Number(row.total_amount),
     paidAmount: Number(row.paid_amount),
     dueAmount: Number(row.due_amount),
-    items: itemRows.map((i) => ({
-      id: i.id,
-      orderId: i.order_id,
-      variantId: i.variant_id,
-      productId: i.product_id,
-      sku: i.sku,
-      productNameBn: i.product_name_bn,
-      productNameEn: i.product_name_en,
-      variantLabel: i.variant_label,
-      qty: Number(i.qty),
-      unitPrice: Number(i.unit_price),
-      ...(includeStaffFields ? { unitCostAtSale: Number(i.unit_cost_at_sale) } : {}),
-      lineTotal: Number(i.line_total),
-    })),
+    items: itemRows.map((i) => {
+      let productImage: string | null = null;
+      if (i.product_images) {
+        try {
+          const parsed = JSON.parse(i.product_images);
+          if (Array.isArray(parsed) && parsed.length > 0) productImage = parsed[0];
+        } catch {
+          productImage = null;
+        }
+      }
+      return {
+        id: i.id,
+        orderId: i.order_id,
+        variantId: i.variant_id,
+        productId: i.product_id,
+        sku: i.sku,
+        productNameBn: i.product_name_bn,
+        productNameEn: i.product_name_en,
+        productImage,
+        variantLabel: i.variant_label,
+        qty: Number(i.qty),
+        unitPrice: Number(i.unit_price),
+        ...(includeStaffFields ? { unitCostAtSale: Number(i.unit_cost_at_sale) } : {}),
+        lineTotal: Number(i.line_total),
+      };
+    }),
     payments: paymentRows.map((p) => ({
       id: p.id,
       orderId: p.order_id,

@@ -114,6 +114,7 @@ export interface OrderItemSnapshot {
   sku: string;
   productNameBn: string;
   productNameEn: string;
+  productImage?: string | null;
   variantLabel: string;
   qty: number;
   unitPrice: number;
@@ -195,6 +196,7 @@ export interface PosSaleItem {
   sku: string;
   productNameBn: string;
   productNameEn: string;
+  productImage?: string | null;
   variantLabel: string;
   qty: number;
   unitPrice: number;
@@ -228,6 +230,7 @@ export interface PurchaseItem {
   variantId: string;
   sku: string;
   productNameBn: string;
+  productImage?: string | null;
   variantLabel: string;
   qty: number;
   unitCost: number;
@@ -255,6 +258,7 @@ export interface StockMovement {
   variantId: string;
   sku: string;
   productNameBn: string;
+  productImage?: string | null;
   variantLabel: string;
   movementType: StockMovementType;
   qtyChange: number;

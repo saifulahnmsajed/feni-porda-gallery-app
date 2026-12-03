@@ -64,6 +64,11 @@ export function ProductCard({ product }: { product: Product }) {
 
       <div className="flex flex-1 flex-col p-3.5 text-center">
         <Link to={`/products/${product.slug}`} className="block">
+          {primary?.sku && (
+            <span className="inline-block rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-600 mb-1">
+              কোড: {primary.sku}
+            </span>
+          )}
           <h3 className="text-sm font-bold text-slate-900 line-clamp-2 group-hover:text-teal-800">
             {product.nameBn}
           </h3>

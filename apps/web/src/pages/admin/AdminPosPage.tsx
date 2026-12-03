@@ -1,14 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, Minus, Plus, Receipt, Search, Trash2 } from 'lucide-react';
-import { formatBDT, formatDhakaDateTime, type PaymentMethod, type PosSale, type Product } from '@feni/shared';
-import { api } from '../../lib/api';
+import { CATEGORIES, formatBDT, formatDhakaDateTime, type PaymentMethod, type PosSale, type Product } from '@feni/shared';
+import { api, resolveImageUrl } from '../../lib/api';
 import { ErrorBanner, LoadingState, SuccessBanner } from '../../components/UiStates';
 
 interface PosCartLine {
   variantId: string;
   sku: string;
   nameBn: string;
+  image?: string | null;
   variantLabel: string;
   unitPrice: number;
   maxStock: number;
@@ -20,6 +21,8 @@ export function AdminPosPage() {
   const [recentSales, setRecentSales] = useState<PosSale[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [page, setPage] = useState(1);
 
   const [lines, setLines] = useState<PosCartLine[]>([]);
   const [discount, setDiscount] = useState(0);
@@ -57,9 +60,11 @@ export function AdminPosPage() {
   const allSkus = products.flatMap((p) =>
     p.variants.map((v) => ({
       variantId: v.id,
+      categoryId: p.categoryId,
       sku: v.sku,
       nameBn: p.nameBn,
       nameEn: p.nameEn,
+      image: p.images[0] || null,
       variantLabel: `${v.size} / ${v.qualityGrade}`,
       unitPrice: v.offerPrice ?? v.sellingPrice,
       stockQty: v.stockQty,
@@ -67,6 +72,7 @@ export function AdminPosPage() {
   );
 
   const filteredSkus = allSkus.filter((s) => {
+    if (categoryFilter !== 'all' && s.categoryId !== categoryFilter) return false;
     if (!search.trim()) return true;
     const q = search.trim().toLowerCase();
     return (
@@ -75,6 +81,11 @@ export function AdminPosPage() {
       s.nameEn.toLowerCase().includes(q)
     );
   });
+
+  const POS_PAGE_SIZE = 24;
+  const totalPosPages = Math.max(1, Math.ceil(filteredSkus.length / POS_PAGE_SIZE));
+  const safePosPage = Math.min(page, totalPosPages);
+  const pagedSkus = filteredSkus.slice((safePosPage - 1) * POS_PAGE_SIZE, safePosPage * POS_PAGE_SIZE);
 
   function addLine(skuItem: (typeof allSkus)[number]) {
     if (skuItem.stockQty < 1) {
@@ -94,6 +105,7 @@ export function AdminPosPage() {
           variantId: skuItem.variantId,
           sku: skuItem.sku,
           nameBn: skuItem.nameBn,
+          image: skuItem.image,
           variantLabel: skuItem.variantLabel,
           unitPrice: skuItem.unitPrice,
           maxStock: skuItem.stockQty,
@@ -181,36 +193,106 @@ export function AdminPosPage() {
               <input
                 type="text"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="SKU বা পণ্যের নাম লিখুন (যেমন: FPG-MAT বা বালিশ)..."
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="কোড বা পণ্যের নাম লিখুন (যেমন: FPG-CUR বা ইন্দো ম্যাট)..."
                 className="w-full rounded-xl border border-slate-300 bg-white pl-4 pr-10 py-2.5 text-sm shadow-sm"
               />
               <Search className="h-4 w-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[500px] overflow-y-auto pr-1">
-              {filteredSkus.map((s) => (
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setCategoryFilter('all');
+                  setPage(1);
+                }}
+                className={`rounded-full px-3 py-1 text-xs font-semibold border transition ${
+                  categoryFilter === 'all'
+                    ? 'bg-teal-700 text-white border-teal-700'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                সব ({allSkus.length})
+              </button>
+              {CATEGORIES.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => {
+                    setCategoryFilter(c.id);
+                    setPage(1);
+                  }}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold border transition ${
+                    categoryFilter === c.id
+                      ? 'bg-teal-700 text-white border-teal-700'
+                      : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                  }`}
+                >
+                  {c.nameBn}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[520px] overflow-y-auto pr-1">
+              {pagedSkus.map((s) => (
                 <button
                   key={s.variantId}
                   type="button"
                   disabled={s.stockQty === 0}
                   onClick={() => addLine(s)}
-                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-3.5 text-left hover:border-teal-500 disabled:opacity-50 transition"
+                  className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-2.5 text-left hover:border-teal-500 hover:shadow-sm disabled:opacity-50 transition"
                 >
-                  <div>
-                    <div className="text-sm font-bold text-slate-900">{s.nameBn}</div>
-                    <div className="text-xs text-slate-500">{s.variantLabel}</div>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between text-xs">
-                    <span className="font-mono text-slate-500">{s.sku}</span>
-                    <span className="font-bold text-teal-800">{formatBDT(s.unitPrice)}</span>
-                  </div>
-                  <div className="mt-1 text-[11px] font-semibold text-slate-600">
-                    স্টক: {s.stockQty} পিস
+                  <img
+                    src={resolveImageUrl(s.image || undefined)}
+                    alt={s.nameBn}
+                    className="h-16 w-16 rounded-lg object-cover border border-slate-200 shrink-0 bg-slate-50"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <span className="inline-block rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">
+                      {s.sku}
+                    </span>
+                    <div className="text-sm font-bold text-slate-900 line-clamp-1 mt-0.5">{s.nameBn}</div>
+                    <div className="text-[11px] text-slate-500 line-clamp-1">{s.variantLabel}</div>
+                    <div className="mt-1 flex items-center justify-between text-xs">
+                      <span className="font-extrabold text-teal-800">{formatBDT(s.unitPrice)}</span>
+                      <span className={`text-[11px] font-semibold ${s.stockQty <= 3 ? 'text-amber-700' : 'text-slate-600'}`}>
+                        স্টক: {s.stockQty}
+                      </span>
+                    </div>
                   </div>
                 </button>
               ))}
             </div>
+
+            {totalPosPages > 1 && (
+              <div className="flex items-center justify-between text-xs text-slate-600 pt-1">
+                <span>
+                  পৃষ্ঠা {safePosPage} / {totalPosPages} (মোট {filteredSkus.length} টি)
+                </span>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={safePosPage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold disabled:opacity-40"
+                  >
+                    আগের
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safePosPage >= totalPosPages}
+                    onClick={() => setPage((p) => Math.min(totalPosPages, p + 1))}
+                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold disabled:opacity-40"
+                  >
+                    পরের
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* POS Bill */}
@@ -231,9 +313,16 @@ export function AdminPosPage() {
               <div className="divide-y divide-slate-100 max-h-56 overflow-y-auto">
                 {lines.map((l) => (
                   <div key={l.variantId} className="py-2 flex items-center justify-between gap-2 text-xs">
-                    <div className="flex-1">
-                      <div className="font-bold text-slate-900">{l.nameBn}</div>
-                      <div className="text-slate-500">{l.sku} • {formatBDT(l.unitPrice)}</div>
+                    <img
+                      src={resolveImageUrl(l.image || undefined)}
+                      alt={l.nameBn}
+                      className="h-10 w-10 rounded-lg object-cover border border-slate-200 shrink-0 bg-slate-50"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="font-bold text-slate-900 truncate">{l.nameBn}</div>
+                      <div className="text-slate-500 font-mono text-[10px]">
+                        কোড: {l.sku} • {formatBDT(l.unitPrice)}
+                      </div>
                     </div>
                     <div className="flex items-center gap-1">
                       <button

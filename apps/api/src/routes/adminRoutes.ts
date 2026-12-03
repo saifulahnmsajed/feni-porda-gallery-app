@@ -645,17 +645,36 @@ adminRouter.get('/stock-movements', requireRole('owner', 'inventory_staff', 'sal
     conds.push('created_at <= ?');
     args.push(getDhakaDayBoundsUtc(req.query.toDate).endIso);
   }
-  const where = conds.length ? `WHERE ${conds.join(' AND ')}` : '';
+  const where = conds.length ? `WHERE ${conds.map((c) => `sm.${c}`).join(' AND ')}` : '';
   const rows = db
-    .prepare(`SELECT * FROM stock_movements ${where} ORDER BY created_at DESC LIMIT 300`)
+    .prepare(
+      `SELECT sm.*, p.images AS product_images
+       FROM stock_movements sm
+       LEFT JOIN product_variants pv ON pv.id = sm.variant_id
+       LEFT JOIN products p ON p.id = pv.product_id
+       ${where}
+       ORDER BY sm.created_at DESC
+       LIMIT 300`,
+    )
     .all(...args) as any[];
   res.json({
-    movements: rows.map((row) => ({
-      id: row.id,
-      variantId: row.variant_id,
-      sku: row.sku,
-      productNameBn: row.product_name_bn,
-      variantLabel: row.variant_label,
+    movements: rows.map((row) => {
+      let productImage: string | null = null;
+      if (row.product_images) {
+        try {
+          const parsed = JSON.parse(row.product_images);
+          if (Array.isArray(parsed) && parsed.length > 0) productImage = parsed[0];
+        } catch {
+          productImage = null;
+        }
+      }
+      return {
+        id: row.id,
+        variantId: row.variant_id,
+        sku: row.sku,
+        productNameBn: row.product_name_bn,
+        productImage,
+        variantLabel: row.variant_label,
       movementType: row.movement_type,
       qtyChange: Number(row.qty_change),
       qtyBefore: Number(row.qty_before),
@@ -668,7 +687,8 @@ adminRouter.get('/stock-movements', requireRole('owner', 'inventory_staff', 'sal
       staffId: row.staff_id,
       staffName: row.staff_name,
       createdAt: row.created_at,
-    })),
+      };
+    }),
   });
 });
 

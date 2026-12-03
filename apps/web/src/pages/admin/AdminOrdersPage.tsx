@@ -7,7 +7,7 @@ import {
   type OnlineOrder,
   type OrderStatus,
 } from '@feni/shared';
-import { api } from '../../lib/api';
+import { api, resolveImageUrl } from '../../lib/api';
 import {
   ConfirmModal,
   EmptyState,
@@ -239,14 +239,21 @@ export function AdminOrdersPage() {
                 <div className="space-y-2 text-sm">
                   <h3 className="font-bold text-slate-800 text-xs uppercase">পণ্য তালিকা</h3>
                   {selectedOrder.items.map((item) => (
-                    <div key={item.id} className="flex justify-between rounded-xl bg-slate-50 p-2.5">
-                      <div>
-                        <div className="font-semibold">{item.productNameBn}</div>
-                        <div className="text-xs text-slate-500">
-                          {item.sku} • {item.variantLabel} × {item.qty} পিস
+                    <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-2.5">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <img
+                          src={resolveImageUrl(item.productImage || undefined)}
+                          alt={item.productNameBn}
+                          className="h-12 w-12 rounded-lg object-cover border border-slate-200 shrink-0 bg-white"
+                        />
+                        <div className="min-w-0">
+                          <div className="font-semibold truncate">{item.productNameBn}</div>
+                          <div className="text-xs text-slate-500">
+                            <span className="font-mono font-semibold text-slate-700">কোড: {item.sku}</span> • {item.variantLabel} × {item.qty} পিস
+                          </div>
                         </div>
                       </div>
-                      <div className="font-bold">{formatBDT(item.lineTotal)}</div>
+                      <div className="font-bold shrink-0">{formatBDT(item.lineTotal)}</div>
                     </div>
                   ))}
                   <div className="flex justify-between text-xs text-slate-600 pt-1">
