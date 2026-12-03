@@ -5,7 +5,9 @@ import './index.css';
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
+    const base = ((import.meta as any).env?.BASE_URL as string) || '/';
+    const swUrl = `${base}sw.js`;
+    navigator.serviceWorker.register(swUrl, { scope: base }).catch(() => {
       // ignore registration error in unsupported contexts
     });
   });
